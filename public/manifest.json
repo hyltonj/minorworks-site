@@ -186,6 +186,14 @@
     },
     {
       "id": "margin",
+      "pin": [
+        "ballpark",
+        "outlier",
+        "unitedstats",
+        "qrtipsheet",
+        "pocketalmanac",
+        "smallcanon"
+      ],
       "name": "Margin",
       "url": "https://margin.minorworks.co",
       "blurb": "More than a calculator. Less than a spreadsheet. A scratch ledger for Chrome.",
