@@ -69,6 +69,80 @@ function HereThenArtboard() {
   );
 }
 
+function SmallCanonArtboard() {
+  const covers = [
+    "#0A8FBF", "#FF8A3D", "#9B59D6",
+    "#7CB342", "#2E3D69", "#E5584F",
+    "#9B59D6", "#0A8FBF", "#FF8A3D",
+  ];
+  return (
+    <div className="flex h-full w-full flex-col items-center justify-center gap-5 bg-[#FAF8F4] px-6 py-6">
+      <Image
+        src="/logos/smallcanon-logo.svg"
+        alt="Small Canon"
+        width={302}
+        height={84}
+        className="h-auto w-full max-w-[220px]"
+      />
+      <div aria-hidden="true" className="grid grid-cols-3 gap-1.5">
+        {covers.map((color, i) => (
+          <div
+            key={i}
+            className="flex h-10 w-8 flex-col gap-[3px] rounded-[3px] px-1.5 pt-1.5"
+            style={{ backgroundColor: color }}
+          >
+            <span className="h-[2px] w-full rounded-full bg-white/80" />
+            <span className="h-[2px] w-2/3 rounded-full bg-white/60" />
+          </div>
+        ))}
+      </div>
+      <p className="text-center text-base leading-relaxed text-[#2E3D69]">
+        Pick your nine. Share your shelfie.
+      </p>
+    </div>
+  );
+}
+
+function OmniumArtboard() {
+  return (
+    <div className="flex h-full w-full flex-col items-center justify-center gap-5 bg-[#F8F6F1] px-6 py-8 text-center">
+      <svg
+        aria-hidden="true"
+        viewBox="10 16 44 34"
+        className="h-12 w-auto"
+        fill="none"
+        stroke="#C6613F"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path strokeWidth="2.6" d="M32 22 C26 18.5 18.5 18 13 19.5 V45.5 C18.5 44 26 44.5 32 48 Z" />
+        <path strokeWidth="2.6" d="M32 22 C38 18.5 45.5 18 51 19.5 V45.5 C45.5 44 38 44.5 32 48 Z" />
+        <g strokeWidth="1.3" strokeOpacity=".6">
+          <path d="M18.5 28 C22 27 25 28 27.5 29" />
+          <path d="M45.5 28 C42 27 39 28 36.5 29" />
+          <path d="M18.5 33 C22 32 25 33 27.5 34" />
+          <path d="M45.5 33 C42 32 39 33 36.5 34" />
+          <path d="M18.5 38 C22 37 25 38 27.5 39" />
+          <path d="M45.5 38 C42 37 39 38 36.5 39" />
+        </g>
+      </svg>
+      <div>
+        <p className="font-serif text-[26px] uppercase leading-tight tracking-[0.12em] text-[#1F1D1A]">
+          Ex Libris
+          <br />
+          Omnium
+        </p>
+        <p className="mt-2 font-serif text-base italic text-[#C6613F]">
+          a book sharing journal
+        </p>
+      </div>
+      <p className="max-w-[220px] font-serif text-sm italic leading-relaxed text-[#1F1D1A]/75">
+        Initials, a town, a rating and a line about what it meant.
+      </p>
+    </div>
+  );
+}
+
 function VennyArtboard() {
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-7 bg-white px-6 py-6">
@@ -373,6 +447,24 @@ const PROJECTS: Project[] = [
     href: "https://herethen.minorworks.co",
     cta: "Explore the map",
     Artboard: HereThenArtboard,
+  },
+  {
+    key: "smallcanon",
+    name: "Small Canon",
+    tagline:
+      "Pick the nine books that shaped you, turn their covers into a poster and share your shelfie.",
+    href: "https://smallcanon.minorworks.co",
+    cta: "Pick your nine",
+    Artboard: SmallCanonArtboard,
+  },
+  {
+    key: "omnium",
+    name: "Ex Libris Omnium",
+    tagline:
+      "A little journal you tuck into a book you're passing along. Every reader after you leaves a mark, and you can follow where the book goes next.",
+    href: "https://omnium.minorworks.co",
+    cta: "See Ex Libris Omnium",
+    Artboard: OmniumArtboard,
   },
   {
     key: "throughline",
