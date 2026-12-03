@@ -45,23 +45,14 @@ function RankAndFileArtboard() {
 
 function HereThenArtboard() {
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center gap-7 bg-[#F6F2EA] px-6 py-8">
+    <div className="flex h-full w-full flex-col items-center justify-center gap-8 bg-[#F6F2EA] px-6 py-8">
       <Image
-        src="/logos/herethen-logo.svg"
-        alt="HereThen"
-        width={1042}
+        src="/logos/herethen-jp-logo.svg"
+        alt="HereThen: JP"
+        width={1412}
         height={352}
-        className="h-auto w-full max-w-[240px]"
+        className="h-auto w-full max-w-[250px]"
       />
-      <div className="flex items-center gap-3">
-        <span className="flex h-9 w-9 items-center justify-center rounded-[6px] bg-[#1D1B18] text-sm font-extrabold tracking-tight text-[#F6F2EA]">
-          JP
-        </span>
-        <span className="h-px w-8 bg-[#E87919]" aria-hidden="true" />
-        <span className="font-serif text-base italic text-[#1D1B18]">
-          Jamaica Plain
-        </span>
-      </div>
       <p className="max-w-[220px] text-center text-base leading-relaxed text-[#1D1B18]">
         Old photos, back where they were taken.
       </p>
@@ -70,75 +61,38 @@ function HereThenArtboard() {
 }
 
 function SmallCanonArtboard() {
-  const covers = [
-    "#0A8FBF", "#FF8A3D", "#9B59D6",
-    "#7CB342", "#2E3D69", "#E5584F",
-    "#9B59D6", "#0A8FBF", "#FF8A3D",
-  ];
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center gap-5 bg-[#FAF8F4] px-6 py-6">
+    <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-[#FAF8F4] px-6 py-5">
       <Image
         src="/logos/smallcanon-logo.svg"
         alt="Small Canon"
         width={302}
         height={84}
-        className="h-auto w-full max-w-[220px]"
+        className="h-auto w-full max-w-[190px]"
       />
-      <div aria-hidden="true" className="grid grid-cols-3 gap-1.5">
-        {covers.map((color, i) => (
-          <div
-            key={i}
-            className="flex h-10 w-8 flex-col gap-[3px] rounded-[3px] px-1.5 pt-1.5"
-            style={{ backgroundColor: color }}
-          >
-            <span className="h-[2px] w-full rounded-full bg-white/80" />
-            <span className="h-[2px] w-2/3 rounded-full bg-white/60" />
-          </div>
-        ))}
+      <div className="relative h-[230px] w-[171px] overflow-hidden rounded-[4px] shadow-mw-lift">
+        <Image
+          src="/screenshots/smallcanon-poster.jpg"
+          alt="A Small Canon poster: nine book covers under the title Books that shaped me"
+          fill
+          sizes="171px"
+          className="object-cover"
+        />
       </div>
-      <p className="text-center text-base leading-relaxed text-[#2E3D69]">
-        Pick your nine. Share your shelfie.
-      </p>
     </div>
   );
 }
 
 function OmniumArtboard() {
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center gap-5 bg-[#F8F6F1] px-6 py-8 text-center">
-      <svg
-        aria-hidden="true"
-        viewBox="10 16 44 34"
-        className="h-12 w-auto"
-        fill="none"
-        stroke="#C6613F"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path strokeWidth="2.6" d="M32 22 C26 18.5 18.5 18 13 19.5 V45.5 C18.5 44 26 44.5 32 48 Z" />
-        <path strokeWidth="2.6" d="M32 22 C38 18.5 45.5 18 51 19.5 V45.5 C45.5 44 38 44.5 32 48 Z" />
-        <g strokeWidth="1.3" strokeOpacity=".6">
-          <path d="M18.5 28 C22 27 25 28 27.5 29" />
-          <path d="M45.5 28 C42 27 39 28 36.5 29" />
-          <path d="M18.5 33 C22 32 25 33 27.5 34" />
-          <path d="M45.5 33 C42 32 39 33 36.5 34" />
-          <path d="M18.5 38 C22 37 25 38 27.5 39" />
-          <path d="M45.5 38 C42 37 39 38 36.5 39" />
-        </g>
-      </svg>
-      <div>
-        <p className="font-serif text-[26px] uppercase leading-tight tracking-[0.12em] text-[#1F1D1A]">
-          Ex Libris
-          <br />
-          Omnium
-        </p>
-        <p className="mt-2 font-serif text-base italic text-[#C6613F]">
-          a book sharing journal
-        </p>
-      </div>
-      <p className="max-w-[220px] font-serif text-sm italic leading-relaxed text-[#1F1D1A]/75">
-        Initials, a town, a rating and a line about what it meant.
-      </p>
+    <div className="relative h-full w-full bg-[#F8F6F1]">
+      <Image
+        src="/screenshots/omnium-pocket.jpg"
+        alt="An Ex Libris Omnium journal being pulled from its pocket inside an open book"
+        fill
+        sizes="(min-width: 640px) 33vw, 100vw"
+        className="object-cover object-[38%_50%]"
+      />
     </div>
   );
 }
