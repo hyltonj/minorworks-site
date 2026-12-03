@@ -43,6 +43,32 @@ function RankAndFileArtboard() {
   );
 }
 
+function HereThenArtboard() {
+  return (
+    <div className="flex h-full w-full flex-col items-center justify-center gap-7 bg-[#F6F2EA] px-6 py-8">
+      <Image
+        src="/logos/herethen-logo.svg"
+        alt="HereThen"
+        width={1042}
+        height={352}
+        className="h-auto w-full max-w-[240px]"
+      />
+      <div className="flex items-center gap-3">
+        <span className="flex h-9 w-9 items-center justify-center rounded-[6px] bg-[#1D1B18] text-sm font-extrabold tracking-tight text-[#F6F2EA]">
+          JP
+        </span>
+        <span className="h-px w-8 bg-[#E87919]" aria-hidden="true" />
+        <span className="font-serif text-base italic text-[#1D1B18]">
+          Jamaica Plain
+        </span>
+      </div>
+      <p className="max-w-[220px] text-center text-base leading-relaxed text-[#1D1B18]">
+        Old photos, back where they were taken.
+      </p>
+    </div>
+  );
+}
+
 function VennyArtboard() {
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-7 bg-white px-6 py-6">
@@ -338,6 +364,15 @@ const PROJECTS: Project[] = [
     href: "https://unitedstats.minorworks.co",
     cta: "Explore the data",
     Artboard: UnitedStatsArtboard,
+  },
+  {
+    key: "herethen",
+    name: "HereThen: JP",
+    tagline:
+      "Historical photos of Jamaica Plain from public archives, placed on the map where they were taken. Every photo links back to the library or archive that holds it.",
+    href: "https://herethen.minorworks.co",
+    cta: "Explore the map",
+    Artboard: HereThenArtboard,
   },
   {
     key: "throughline",
