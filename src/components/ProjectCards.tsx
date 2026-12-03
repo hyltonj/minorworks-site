@@ -1,8 +1,9 @@
 import Image from "next/image";
 
 // Live games and tools have their own cards in LiveProjects. This section
-// is for projects still taking shape: Dealemma, Sylly, the Winthrop Cipher,
-// and Highlightr.
+// is for projects still taking shape: Dealemma, the Winthrop Cipher and
+// Highlightr. (Sylly and Once Upon a Photo were removed Dec 2026 for now;
+// their cards are in git history.)
 
 function DealemmaArt() {
   return (
@@ -14,45 +15,6 @@ function DealemmaArt() {
         sizes="(min-width: 640px) 33vw, 100vw"
         className="object-cover"
       />
-    </div>
-  );
-}
-
-function SyllyArt() {
-  return (
-    <div className="flex h-40 items-center justify-center bg-mw-background">
-      <div className="flex items-center text-2xl font-extrabold tracking-tight">
-        <span className="animate-sylly-merge text-sylly">syl</span>
-        <span className="animate-sylly-merge-right text-mw-primary">ly</span>
-      </div>
-    </div>
-  );
-}
-
-function OnceUponAPhotoArtboard() {
-  return (
-    <div className="relative flex h-full w-full items-center justify-center">
-      <Image
-        src="/onceuponaphoto/chicago1941.jpg"
-        alt="A crowd outside a Chicago church, April 1941 — one of the found photographs featured on Once Upon a Photo"
-        fill
-        sizes="(min-width: 640px) 33vw, 100vw"
-        className="object-cover"
-      />
-      <div className="absolute inset-0 bg-[#a45338] opacity-60 mix-blend-color" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-black/35" />
-      <div className="relative flex flex-col items-center gap-4 px-6 text-center">
-        <span className="flex h-9 w-9 items-center justify-center rounded-md border-2 border-white font-serif text-lg italic text-white">
-          O
-        </span>
-        <h3 className="font-serif text-2xl italic leading-snug text-white">
-          Once Upon
-          <br />a Photo
-        </h3>
-        <p className="text-xs italic leading-snug text-white/80">
-          There&apos;s always more to the picture.
-        </p>
-      </div>
     </div>
   );
 }
@@ -145,40 +107,6 @@ export default function ProjectCards() {
       </a>
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="flex h-full flex-col overflow-hidden rounded-mw-sm border border-mw-border bg-white shadow-mw">
-          <SyllyArt />
-          <div className="flex flex-1 flex-col p-5">
-            <h3 className="mb-1 text-sm font-bold text-mw-text-dark">Sylly</h3>
-            <p className="text-[13px] leading-relaxed text-mw-text-muted">
-              Sylly is a word game about taking language apart and
-              discovering what else it wants to become. Split and swap
-              syllables, uncover surprising connections, and find words
-              hiding in plain sight.
-            </p>
-          </div>
-        </div>
-
-        <a
-          href="https://onceuponaphoto.minorworks.co"
-          target="_blank"
-          rel="noreferrer"
-          className="mw-focus-ring group flex h-full flex-col overflow-hidden rounded-mw-sm border border-mw-border bg-white shadow-mw transition-shadow hover:shadow-mw-lift"
-        >
-          <div className="h-40">
-            <OnceUponAPhotoArtboard />
-          </div>
-          <div className="flex flex-1 flex-col p-5">
-            <h3 className="mb-1 text-sm font-bold text-mw-text-dark">
-              Once Upon a Photo
-            </h3>
-            <p className="text-[13px] leading-relaxed text-mw-text-muted">
-              Once Upon a Photo reconnects old photographs and home movies
-              to the people, places, and stories that time has obscured.
-              A shared effort—shared on Instagram, gathered here as it grows.
-            </p>
-          </div>
-        </a>
-
         <a
           href="https://highlightr.netlify.app"
           target="_blank"
