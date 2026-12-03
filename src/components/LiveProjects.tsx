@@ -406,7 +406,7 @@ const PROJECTS: Project[] = [
     key: "smallcanon",
     name: "Small Canon",
     tagline:
-      "Pick the nine books that shaped you, turn their covers into a poster and share your shelfie.",
+      "Pick the nine books that shaped you and Small Canon turns their covers into a poster made for sharing. Post your shelfie, compare canons with friends and find your next read in theirs.",
     href: "https://smallcanon.minorworks.co",
     cta: "Pick your nine",
     Artboard: SmallCanonArtboard,
