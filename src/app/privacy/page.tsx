@@ -102,6 +102,23 @@ export default function PrivacyPage() {
             own email app and nothing is sent until you send it.
           </p>
           <p className="mt-3">
+            <strong className="text-mw-text-dark">Record Room.</strong>{" "}
+            The collections, wantlists, notes and shelf photos you add live
+            in your own browser on your device. The private scanning pilot
+            is different. Photos you upload to it are stored for a short
+            time on our host (Netlify) and sent to OpenAI so it can read the
+            album covers. We ask OpenAI not to keep them but we cannot
+            promise how long a provider holds anything. The scanner tries to
+            delete a photo when it finishes. An interrupted scan can leave
+            one behind. Saved scan results have no expiry yet and there is
+            no way to delete them yourself yet. Write to hello@minorworks.co
+            and we will delete them. Album details come from MusicBrainz.
+            Artwork comes from the Cover Art Archive or Wikimedia Commons.
+            Fonts come from Google Fonts. Your browser may contact all of
+            them. Collection files you download do not include our
+            analytics.
+          </p>
+          <p className="mt-3">
             <strong className="text-mw-text-dark">Email to us.</strong> If
             you write to hello@minorworks.co we read it and reply. Mail is
             passed along by a forwarding service on its way to us.

@@ -168,6 +168,7 @@ export const SITES: SiteDef[] = [
   { id: "qrtipsheet", name: "QR Tipsheet", host: "qrtipsheet.minorworks.co", kind: "tool", footer: true },
   { id: "dappled", name: "Dappled", host: "dappled.minorworks.co", kind: "tool", footer: true },
   { id: "herethen", name: "HereThen: JP", host: "herethen.minorworks.co", kind: "product", footer: true },
+  { id: "recordroom", name: "Record Room", host: "recordroom.minorworks.co", kind: "product", footer: true },
   { id: "pocketalmanac", name: "Pocket Almanac", host: "almanac.minorworks.co", kind: "studio", footer: true },
   { id: "outofthebox", name: "Out of the Box", host: "outofthebox.minorworks.co", kind: "product", footer: true, note: "Not in the footer manifest yet." },
   { id: "minorworks.co", name: "Minor Works (main site)", host: "minorworks.co", kind: "studio", footer: true,
