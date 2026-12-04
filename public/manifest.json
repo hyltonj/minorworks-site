@@ -257,6 +257,18 @@
         "maps"
       ],
       "icon": "https://minorworks.co/brand/herethen/mark.svg"
+    },
+    {
+      "id": "recordroom",
+      "name": "Record Room",
+      "url": "https://recordroom.minorworks.co",
+      "promote": false,
+      "blurb": "Turn your vinyl shelves into a collection.",
+      "tags": [
+        "music",
+        "vinyl",
+        "collection"
+      ]
     }
   ]
 }
