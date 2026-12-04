@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-11-16",
+  "updated": "2026-12-03",
   "studio": {
     "name": "Minor Works Studio",
     "short": "Minor Works",
@@ -245,6 +245,18 @@
         "books"
       ],
       "icon": "https://minorworks.co/brand/omnium/mark.svg"
+    },
+    {
+      "id": "herethen",
+      "name": "HereThen: JP",
+      "url": "https://herethen.minorworks.co",
+      "blurb": "Historical photos from public archives, placed where they were taken.",
+      "tags": [
+        "history",
+        "photos",
+        "maps"
+      ],
+      "icon": "https://minorworks.co/brand/herethen/mark.svg"
     }
   ]
 }

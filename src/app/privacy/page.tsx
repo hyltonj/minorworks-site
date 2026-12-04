@@ -18,7 +18,7 @@ export default function PrivacyPage() {
       <h1 className="text-3xl md:text-4xl font-semibold text-mw-text-dark mb-2">
         Privacy
       </h1>
-      <p className="text-sm mb-10">Last updated November 18, 2026</p>
+      <p className="text-sm mb-10">Last updated December 3, 2026</p>
 
       <div className="space-y-8 text-base">
         <p>
@@ -87,6 +87,19 @@ export default function PrivacyPage() {
             keep anonymous usage counts so we can see how the site is used.
             Book covers and details come from Open Library so your browser
             may contact it while you search.
+          </p>
+          <p className="mt-3">
+            <strong className="text-mw-text-dark">HereThen: JP.</strong>{" "}
+            The map shows historical photos from public archives. Your
+            browser loads the map tiles from CARTO (built on OpenStreetMap
+            data) and loads each photo straight from the archive that holds
+            it. Those services can see your IP address and the page you are
+            on as with any web request. If you type an address into search
+            it goes to OpenStreetMap&apos;s Nominatim service to find the
+            spot. The Near me button asks your browser for your location
+            only when you press it and uses it on your device to center the
+            map. It is not sent to us. Corrections and suggestions open your
+            own email app and nothing is sent until you send it.
           </p>
           <p className="mt-3">
             <strong className="text-mw-text-dark">Email to us.</strong> If
