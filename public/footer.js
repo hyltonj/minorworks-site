@@ -1,12 +1,15 @@
-/*! Minor Works shared footer · v1.8.0
+/*! Minor Works shared footer · v1.10.0
  *  One script, one manifest, every property.
  *  Usage:  <script src="https://minorworks.co/footer.js" data-site="dappled" defer></script>
+ *  Tracking only (no visible footer; for sites with their own footer):
+ *          <script src="https://minorworks.co/footer.js" data-site="herethen" data-mode="track" data-ga="load" defer></script>
+ *          Then link "Privacy choices" to: window.MWFooter && MWFooter.openPrivacyChoices()
  *  Docs:   see INSTALL.md
  */
 (function () {
   'use strict';
 
-  var VERSION = '1.9.1';
+  var VERSION = '1.10.0';
   if (window.__mwFooter) return;
 
   /* ---------- script context & options ---------- */
@@ -25,6 +28,8 @@
   var CACHE_KEY = 'mw:footer:manifest:v1';
   var FRESH_MS = 10 * 60 * 1000;
   function parseHide(v) { return (v || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean); }
+  // data-mode="track": no visible footer. Analytics, consent and owner mode run as usual; nothing is added to the page layout.
+  var trackOnly = ds.mode === 'track';
   var hide = parseHide(ds.hide);
   function hidden(name) { return hide.indexOf(name) >= 0; }
 
@@ -838,6 +843,17 @@
   function render() {
     var studio = M.studio || FALLBACK.studio;
     current = findCurrent(M.sites || []);
+    if (trackOnly) {
+      // Nothing visible: only the (fixed-position) consent banner can appear. The shadow root stays empty otherwise.
+      while (root.firstChild) root.removeChild(root.firstChild);
+      root.appendChild(h('style', { text: CSS + ':host{container-type:normal}' })); // no containment, so the fixed banner is placed against the window
+      root.__related = [];
+      host.setAttribute('data-mw-footer', VERSION);
+      if (needsConsent() && consentState() === null && !optedOut_signals()) showBanner();
+      ensureGa4();
+      sendPageview();
+      return;
+    }
     var count = parseInt(ds.count || (M.footer && M.footer.count) || 4, 10);
     var related = hidden('related') ? [] : pickRelated(M.sites || [], current, count);
     var theme = ds.theme || 'auto';
@@ -1012,6 +1028,7 @@
   }
 
   function observeView() {
+    if (trackOnly) return; // no footer on the page, so there is nothing to have been "viewed"
     if (viewSent || !(M.analytics && M.analytics.view !== false)) return;
     var fire = function () {
       if (viewSent) return;
@@ -1070,7 +1087,12 @@
   /* ---------- mount ---------- */
   function mount() {
     host = document.getElementById('mw-footer');
-    if (!host) { host = document.createElement('div'); host.id = 'mw-footer'; document.body.appendChild(host); }
+    if (!host) {
+      host = document.createElement('div'); host.id = 'mw-footer';
+      // Tracking-only: a zero-size, out-of-flow holder so nothing shifts or gains height (the banner is position:fixed).
+      if (trackOnly) host.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;overflow:visible;margin:0;padding:0;border:0';
+      document.body.appendChild(host);
+    }
     root = host.attachShadow ? (host.shadowRoot || host.attachShadow({ mode: 'open' })) : null;
     if (!root) return;
     handleOwnerParam();
@@ -1081,6 +1103,9 @@
       hide = next;
       if (M) render();
     }
+    // Public hook for sites that draw their own footer. Opens the same Accept / No thanks choice the footer's
+    // "Privacy choices" button opens. Returns true if it opened.
+    window.MWFooter = { version: VERSION, openPrivacyChoices: function () { if (!root) return false; showBanner(); return !!root.querySelector('.cb'); } };
     window.__mwFooter = { version: VERSION, setHide: setHide, refresh: function () { try { localStorage.removeItem(CACHE_KEY); } catch (e) {} load(); } };
     // single-page sites can also just change the script tag's data-hide attribute
     try {
