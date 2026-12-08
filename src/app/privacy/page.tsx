@@ -18,7 +18,7 @@ export default function PrivacyPage() {
       <h1 className="text-3xl md:text-4xl font-semibold text-mw-text-dark mb-2">
         Privacy
       </h1>
-      <p className="text-sm mb-10">Last updated December 3, 2026</p>
+      <p className="text-sm mb-10">Last updated December 8, 2026</p>
 
       <div className="space-y-8 text-base">
         <p>
@@ -98,8 +98,7 @@ export default function PrivacyPage() {
             it goes to OpenStreetMap&apos;s Nominatim service to find the
             spot. The Near me button asks your browser for your location
             only when you press it and uses it on your device to center the
-            map. It is not sent to us. Corrections and suggestions open your
-            own email app and nothing is sent until you send it.
+            map. It is not sent to us. If you send a suggested location from the map we keep the record number of the photo, the spot you chose and any note or name you add. The name and note are optional so please do not enter anything private. We use them to correct the map and we do not share them. Write to hello@minorworks.co and we will delete one. Takedown and correction emails open your own email app and nothing is sent until you send it.
           </p>
           <p className="mt-3">
             <strong className="text-mw-text-dark">Record Room.</strong>{" "}
