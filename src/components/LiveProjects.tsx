@@ -347,6 +347,15 @@ const PROJECTS: Project[] = [
     logo: "/logos/dappled-icon.png",
   },
   {
+    key: "herethen",
+    name: "HereThen: JP",
+    tagline:
+      "Historical photos of Jamaica Plain from public archives, placed on the map where they were taken. Every photo links back to the library or archive that holds it.",
+    href: "https://herethen.minorworks.co",
+    cta: "Explore the map",
+    Artboard: HereThenArtboard,
+  },
+  {
     key: "ballpark",
     name: "Ballpark",
     tagline:
@@ -392,15 +401,6 @@ const PROJECTS: Project[] = [
     href: "https://unitedstats.minorworks.co",
     cta: "Explore the data",
     Artboard: UnitedStatsArtboard,
-  },
-  {
-    key: "herethen",
-    name: "HereThen: JP",
-    tagline:
-      "Historical photos of Jamaica Plain from public archives, placed on the map where they were taken. Every photo links back to the library or archive that holds it.",
-    href: "https://herethen.minorworks.co",
-    cta: "Explore the map",
-    Artboard: HereThenArtboard,
   },
   {
     key: "smallcanon",

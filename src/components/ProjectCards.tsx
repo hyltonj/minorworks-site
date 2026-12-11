@@ -1,9 +1,9 @@
 import Image from "next/image";
 
 // Live games and tools have their own cards in LiveProjects. This section
-// is for projects still taking shape: Dealemma, the Winthrop Cipher and
-// Highlightr. (Sylly and Once Upon a Photo were removed Dec 2026 for now;
-// their cards are in git history.)
+// is for projects still taking shape: Dealemma and Highlightr. (Sylly, Once
+// Upon a Photo and the Winthrop Cipher were removed Dec 2026 for now; their
+// cards are in git history.)
 
 function DealemmaArt() {
   return (
@@ -69,42 +69,6 @@ export default function ProjectCards() {
           </p>
         </div>
       </div>
-
-      <a
-        href="https://winthropcipher.minorworks.co"
-        target="_blank"
-        rel="noreferrer"
-        className="mw-focus-ring group relative mb-8 flex flex-col items-center overflow-hidden rounded-mw border border-mw-border px-6 py-14 text-center shadow-mw transition-shadow hover:shadow-mw-lift sm:py-20"
-      >
-        <Image
-          src="/winthrop/map_light.png"
-          alt="A seventeenth-century map of the Massachusetts coastline"
-          fill
-          sizes="100vw"
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-mw-accent opacity-70 mix-blend-color" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-black/25" />
-        <div className="relative max-w-lg">
-          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-white">
-            Massachusetts · 1630–2030
-          </p>
-          <h3 className="mb-3 font-serif text-3xl text-white sm:text-4xl">
-            The Winthrop <span className="italic text-white">Cipher</span>
-          </h3>
-          <p className="mb-5 text-sm leading-relaxed text-white/85">
-            A historian, a dead archivist&apos;s papers, and a cipher hidden
-            in four centuries of Massachusetts correspondence. Ten gold
-            coins are already in the ground, buried by someone who wanted
-            them found—eventually. Everything else you need is already in
-            the letters, if you know how to read them.
-          </p>
-          <span className="inline-flex items-center gap-1.5 text-sm font-bold text-white transition-transform group-hover:translate-x-0.5">
-            Follow the investigation
-            <span aria-hidden="true">→</span>
-          </span>
-        </div>
-      </a>
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <a
