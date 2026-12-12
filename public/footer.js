@@ -5,6 +5,7 @@
  *          <script src="https://minorworks.co/footer.js" data-site="herethen" data-mode="track" data-ga="load" defer></script>
  *          Then link "Privacy choices" to: window.MWFooter && MWFooter.openPrivacyChoices()
  *  Docs:   see INSTALL.md; event definitions in docs/analytics-events.md
+ *  Homepage-style links also carry the cross-site hand-off when the tag has data-handoff="links" (off by default).
  *  1.11.0: analytics integrity. Every event now says if it looks automated (flag only, nothing is dropped), carries
  *          first-touch source separately from the previous site, hides ad click ids from stored URLs, and footer_view
  *          says whether it was an initial or a scrolled exposure.
@@ -153,6 +154,35 @@
     } catch (e) { return href; }
   }
 
+  // What a link to another Minor Works property carries so the next site can keep the journey: the anonymous id (so a hop
+  // stays one visitor) and, if the visit came from outside, a short label for how (for example "facebook"). Nothing when opted out.
+  function handoffParams() {
+    var out = {};
+    if (optedOut() || !M || !M.analytics || !M.analytics.posthog) return out;
+    out.mwid = anonId();
+    try {
+      var ea = entryAttribution();
+      if (ea.entry_via && ea.entry_via !== 'direct' && ea.entry_via !== 'property' && /^[a-z0-9._-]{1,30}$/.test(ea.entry_source)) out.mwes = ea.entry_source;
+    } catch (e) {}
+    return out;
+  }
+
+  // Opt-in with data-handoff="links" on the script tag: the same hand-off is added, at click time, to links elsewhere on
+  // the page that lead to another Minor Works property (the studio homepage cards). Off unless the page asks for it.
+  function onHandoffClick(e) {
+    try {
+      if (ds.handoff !== 'links') return;
+      var path = e.composedPath ? e.composedPath() : [];
+      if (host && path.indexOf(host) > -1) return; // footer links already carry it
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      var u = new URL(a.href, location.href);
+      if (!/^https?:$/.test(u.protocol) || u.hostname === location.hostname || !managedHosts()[hostOf(u.href)]) return;
+      var hp = handoffParams();
+      if (hp.mwid) a.href = addParams(a.href, hp);
+    } catch (x) {}
+  }
+
   function withUtm(href, medium, content) {
     var hosts = managedHosts();
     if (!hosts[hostOf(href)]) return href;
@@ -163,13 +193,9 @@
       utm_content: content
     };
     // Cross-site links carry the anonymous ID so a hop between sites stays one visitor.
-    if (hostOf(href) !== hostOf(location.href) && !optedOut() && M.analytics && M.analytics.posthog) {
-      params.mwid = anonId();
-      // Also hand over how this visit first arrived (a short label such as "facebook"), so the next site can keep it.
-      try {
-        var ea = entryAttribution();
-        if (ea.entry_via && ea.entry_via !== 'direct' && ea.entry_via !== 'property' && /^[a-z0-9._-]{1,30}$/.test(ea.entry_source)) params.mwes = ea.entry_source;
-      } catch (e) {}
+    if (hostOf(href) !== hostOf(location.href)) {
+      var hp = handoffParams();
+      for (var hk in hp) params[hk] = hp[hk];
     }
     return addParams(href, params);
   }
@@ -1119,6 +1145,8 @@
   });
 
   function bind() {
+    document.addEventListener('click', onHandoffClick, true);
+    document.addEventListener('auxclick', onHandoffClick, true);
     root.addEventListener('click', function (e) {
       var t = e.target;
       var btn = t.closest && t.closest('button[data-share]');

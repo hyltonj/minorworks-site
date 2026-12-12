@@ -7,6 +7,7 @@ export default function Footer() {
       <Script
         src="https://minorworks.co/footer.js"
         data-hide="related"
+        data-handoff="links"
         strategy="afterInteractive"
       />
     </>

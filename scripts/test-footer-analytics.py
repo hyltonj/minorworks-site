@@ -37,9 +37,10 @@ def check(name, ok, detail=''):
     print(('PASS ' if ok else 'FAIL ') + name + (('  [' + str(detail) + ']') if detail and not ok else ''))
 
 
-def page_html(site, mode='', twice=False, tall=True):
-    tag = '<script src="https://minorworks.co/footer.js" data-site="%s"%s defer></script>' % (site, (' data-mode="%s"' % mode) if mode else '')
+def page_html(site, mode='', twice=False, tall=True, handoff=False):
+    tag = '<script src="https://minorworks.co/footer.js" data-site="%s"%s%s defer></script>' % (site, (' data-mode="%s"' % mode) if mode else '', ' data-handoff="links"' if handoff else '')
     body = ('<div style="height:3000px">tall page</div>' if tall else '<p>short page</p>')
+    body += '<a id="card" href="https://herethen.minorworks.co/about">card</a> <a id="ext" href="https://example.org/x">ext</a> <a id="same" href="/local">same</a>'
     return '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>%s</title></head><body>%s%s%s</body></html>' % (site, body, tag, tag if twice else '')
 
 
@@ -57,6 +58,7 @@ class Rig:
         self.mode = ''
         self.twice = False
         self.tall = True
+        self.handoff = False
         self.ctx.route('**/*', self._route)
 
     def _route(self, route):
@@ -75,7 +77,7 @@ class Rig:
         if u.hostname in SITES and u.path == '/api/owner':
             return route.fulfill(status=404, body='')
         if u.hostname in SITES:
-            return route.fulfill(status=200, body=page_html(SITES[u.hostname], self.mode, self.twice, self.tall), content_type='text/html')
+            return route.fulfill(status=200, body=page_html(SITES[u.hostname], self.mode, self.twice, self.tall, self.handoff), content_type='text/html')
         return route.fulfill(status=204, body='')  # anything else (fonts, GA, images) is ignored
 
     def named(self, name):
@@ -251,6 +253,52 @@ def run():
         settle(pg)
         check('preview host: no analytics sent', len(r.events) == 0, len(r.events))
         del SITES['deploy-preview-9--minorworks.netlify.app']
+        r.ctx.close()
+
+        # 10. Hand-off on homepage-style links (opt-in) -------------------------------------------------------------
+        def card_href(rig, selector, url='https://minorworks.co/?fbclid=zz', ref='https://l.facebook.com/'):
+            pg = rig.ctx.new_page()
+            pg.goto(url, referer=ref)
+            settle(pg, 1500)
+            pg.evaluate("document.querySelectorAll('a').forEach(a => a.addEventListener('click', e => e.preventDefault()))")
+            pg.click(selector)
+            return pg, pg.evaluate("document.querySelector('%s').href" % selector)
+
+        r = Rig(browser)
+        r.handoff = True
+        pg, href = card_href(r, '#card')
+        q = parse_qs(urlparse(href).query)
+        check('homepage card with data-handoff carries id and source label', 'mwid' in q and q.get('mwes') == ['facebook'], href)
+        check('card keeps its own address otherwise', urlparse(href).path == '/about' and urlparse(href).hostname == 'herethen.minorworks.co', href)
+        check('outside link is never decorated', 'mwid' not in pg.evaluate("document.querySelector('#ext').href") and (pg.click('#ext') or True) and 'mwid' not in pg.evaluate("document.querySelector('#ext').href"))
+        pg.click('#same')
+        check('same-site link is never decorated', 'mwid' not in pg.evaluate("document.querySelector('#same').href"))
+        r.clear()
+        r.ctx.close()
+
+        r = Rig(browser)
+        r.handoff = True
+        pg = r.ctx.new_page()
+        pg.goto('https://minorworks.co/?fbclid=zz', referer='https://l.facebook.com/')
+        settle(pg, 1500)
+        pg.click('#card')
+        pg.wait_for_url(re.compile(r'herethen'), timeout=8000)
+        settle(pg, 2000)
+        pv = r.named('mw_pageview')[-1]['properties']
+        check('card journey: next site keeps original source', pv.get('entry_source') == 'facebook' and pv.get('entry_via') == 'carried', (pv.get('entry_source'), pv.get('entry_via')))
+        check('card journey: ids linked and tags removed', len(r.named('$create_alias')) == 1 and 'mwid' not in pg.url and 'mwes' not in pg.url, pg.url)
+        check('card journey: immediate source recorded', pv.get('prev_site') == 'minorworks.co', pv.get('prev_site'))
+        r.ctx.close()
+
+        r = Rig(browser)  # no data-handoff: games and other sites are unchanged
+        pg, href = card_href(r, '#card')
+        check('without data-handoff the link is left exactly as written', href == 'https://herethen.minorworks.co/about', href)
+        r.ctx.close()
+
+        r = Rig(browser, dnt=True)
+        r.handoff = True
+        pg, href = card_href(r, '#card')
+        check('opted out: no id is handed over', 'mwid' not in href and 'mwes' not in href, href)
         r.ctx.close()
 
         browser.close()

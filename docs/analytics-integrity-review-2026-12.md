@@ -62,12 +62,13 @@ Why this is only half an answer: footer links carry an id hand-off but homepage 
 | Exposure looks like a visit | `footer_view` gains `exposure`, `seconds_since_load`, `had_input`. Documented as not a visit |
 | Hard to trace anomalies to a release | `footer_version` (already present), plus `footer_variant` and `analytics_schema` |
 | Second script tag could double-send | guard set at script start, not at mount |
+| Homepage cards lose the visitor between properties | opt-in `data-handoff="links"` adds `mwid` / `mwes` to links to other Minor Works hosts at click time. Set on the studio site only |
 
 Preserved: consent banner, Do Not Track and GPC, preview-host skipping, owner mode, `entry_utm_*` exactly as before, tracking-only mode, link decoration for footer links, no cookies.
 
 ## Tests
 
-`python3 scripts/test-footer-analytics.py` runs the real footer in headless Chromium against stubbed hosts. **38 checks, all pass on 1.11.0.** The same suite on 1.10.0 fails 14 checks (the new capabilities) and passes the others
+`python3 scripts/test-footer-analytics.py` runs the real footer in headless Chromium against stubbed hosts. **47 checks, all pass on 1.11.0.** The same suite on 1.10.0 fails the new-capability checks (the new capabilities) and passes the others
 (double tag, reload, Do Not Track, preview hosts, tracking-only), so the tests do discriminate and the preserved behaviours are unchanged.
 Covered: Facebook link to the homepage to a second property, per-property identification, no duplicate events, exposure vs click, flags for a Meta-style crawler and a scripted browser, mobile profile, tracking-only mode, privacy opt-out.
 **Not covered, still unverified:** desktop Safari, iPhone Safari, Facebook's in-app browser, real gameplay events, GA4. Verify these on a draft deploy.
@@ -76,5 +77,5 @@ Covered: Facebook link to the homepage to a second property, per-property identi
 
 1. **Out of the Box and Meta's crawler.** Leave it, or ask Meta's crawlers to stay away with `robots.txt` on that site (a separate repo; it may reduce Meta AI search presence).
 2. **Dashboard.** Approve a read-time filter that leaves out `suspected_automation` and the `meta-*` user agents by default, with a toggle. History stays untouched.
-3. **Link decoration.** Carry `mwid` and `mwes` on homepage cards and in-game links to other Minor Works hosts too (today footer links only).
+3. **Link decoration. Decided: homepage cards only** (owner approved Dec 11). Built as the opt-in `data-handoff="links"`, set only in the studio site's footer tag. In-game links stay as they are until each game's developer adds the same attribute.
 4. **Release.** Merge the draft PR, then deploy to production when you say. Check a draft first on Safari, iPhone and the Facebook browser.

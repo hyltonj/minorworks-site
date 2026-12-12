@@ -56,7 +56,7 @@ Rules:
 1. First touch wins for the length of a visit (the tab, until the visit id renews after 30 quiet minutes or 24 hours).
 2. A new outside campaign (`utm_source` not from the footer, or an ad click id arriving from outside) replaces it.
 3. A visit that begins on a Minor Works page and is only known from a footer link says `property`, unless the link carried a label (`carried`).
-4. The footer's cross-site links carry `mwid` (anonymous id, as before) **and `mwes` (a short label such as `facebook`)**. The next site reads both
+4. The footer's cross-site links (and homepage cards where `data-handoff="links"` is set) carry `mwid` (anonymous id, as before) **and `mwes` (a short label such as `facebook`)**. The next site reads both
    and removes them from the address bar and from stored URLs.
 5. Nothing is carried when the visitor has opted out or sent Do Not Track / GPC. No cookies are used.
 
@@ -67,9 +67,9 @@ Report footer reach with `exposure = 'scrolled'`. Never present `footer_view` as
 
 ## Known limitations
 
-- **Cross-property journeys are only linked through footer links.** Homepage cards and links inside games are not decorated. Without the hand-off
-  each property sees a new anonymous id. Before 1.11.0 only about 1 in 10 hops carried `mwid` (87 outbound clicks vs 9 aliases, Dec 9 to 11).
-  **Decision pending** (owner): decorate those links too, with the same two tags.
+- **Cross-property journeys are linked through footer links and, on the studio homepage, its project cards** (script tag `data-handoff="links"`,
+  added in 1.11.0, off by default elsewhere). Links inside games are **not** decorated: each game's developer would add the same attribute to that
+  site's footer tag. Before 1.11.0 only about 1 hop in 10 carried `mwid` (87 outbound clicks vs 9 aliases, Dec 9 to 11).
 - Browser and OS fields are empty on every event except `$pageview` (the footer sends the user agent there only). Use `automation_hint`.
 - PostHog stores an approximate city and country for each event. That is what exposed the crawler traffic.
 - GA4 receives `footer_view`, `footer_click` and the others as events when `data-ga="load"`. GA4 has its own bot filtering. Not inspected for the review.
