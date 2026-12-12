@@ -1,16 +1,21 @@
-/*! Minor Works shared footer · v1.10.0
+/*! Minor Works shared footer · v1.11.0
  *  One script, one manifest, every property.
  *  Usage:  <script src="https://minorworks.co/footer.js" data-site="dappled" defer></script>
  *  Tracking only (no visible footer; for sites with their own footer):
  *          <script src="https://minorworks.co/footer.js" data-site="herethen" data-mode="track" data-ga="load" defer></script>
  *          Then link "Privacy choices" to: window.MWFooter && MWFooter.openPrivacyChoices()
- *  Docs:   see INSTALL.md
+ *  Docs:   see INSTALL.md; event definitions in docs/analytics-events.md
+ *  Homepage-style links also carry the cross-site hand-off when the tag has data-handoff="links" (off by default).
+ *  1.11.0: analytics integrity. Every event now says if it looks automated (flag only, nothing is dropped), carries
+ *          first-touch source separately from the previous site, hides ad click ids from stored URLs, and footer_view
+ *          says whether it was an initial or a scrolled exposure.
  */
 (function () {
   'use strict';
 
-  var VERSION = '1.10.0';
-  if (window.__mwFooter) return;
+  var VERSION = '1.11.0';
+  if (window.__mwFooter || window.__mwFooterBooting) return; // a second copy of this script does nothing
+  window.__mwFooterBooting = true;
 
   /* ---------- script context & options ---------- */
   var script = document.currentScript;
@@ -149,6 +154,35 @@
     } catch (e) { return href; }
   }
 
+  // What a link to another Minor Works property carries so the next site can keep the journey: the anonymous id (so a hop
+  // stays one visitor) and, if the visit came from outside, a short label for how (for example "facebook"). Nothing when opted out.
+  function handoffParams() {
+    var out = {};
+    if (optedOut() || !M || !M.analytics || !M.analytics.posthog) return out;
+    out.mwid = anonId();
+    try {
+      var ea = entryAttribution();
+      if (ea.entry_via && ea.entry_via !== 'direct' && ea.entry_via !== 'property' && /^[a-z0-9._-]{1,30}$/.test(ea.entry_source)) out.mwes = ea.entry_source;
+    } catch (e) {}
+    return out;
+  }
+
+  // Opt-in with data-handoff="links" on the script tag: the same hand-off is added, at click time, to links elsewhere on
+  // the page that lead to another Minor Works property (the studio homepage cards). Off unless the page asks for it.
+  function onHandoffClick(e) {
+    try {
+      if (ds.handoff !== 'links') return;
+      var path = e.composedPath ? e.composedPath() : [];
+      if (host && path.indexOf(host) > -1) return; // footer links already carry it
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      var u = new URL(a.href, location.href);
+      if (!/^https?:$/.test(u.protocol) || u.hostname === location.hostname || !managedHosts()[hostOf(u.href)]) return;
+      var hp = handoffParams();
+      if (hp.mwid) a.href = addParams(a.href, hp);
+    } catch (x) {}
+  }
+
   function withUtm(href, medium, content) {
     var hosts = managedHosts();
     if (!hosts[hostOf(href)]) return href;
@@ -159,7 +193,10 @@
       utm_content: content
     };
     // Cross-site links carry the anonymous ID so a hop between sites stays one visitor.
-    if (hostOf(href) !== hostOf(location.href) && !optedOut() && M.analytics && M.analytics.posthog) params.mwid = anonId();
+    if (hostOf(href) !== hostOf(location.href)) {
+      var hp = handoffParams();
+      for (var hk in hp) params[hk] = hp[hk];
+    }
     return addParams(href, params);
   }
 
@@ -324,6 +361,10 @@
     var id = anonId();
     if (!id) return;
     props = props || {};
+    if (event !== '$identify' && event !== '$create_alias') {
+      var ah = automationHint(event);
+      if (ah) { props.automation_hint = ah; props.suspected_automation = true; } // a flag, never a reason to skip the event
+    }
     if (ownerId()) { props.is_internal = true; props.role = 'owner'; }
     var body = {
       api_key: cfg.key,
@@ -339,18 +380,105 @@
     } catch (e) {}
   }
 
+  /* ---------- analytics integrity (1.11.0) ----------
+     Flags and attribution only. Nothing is blocked or dropped here: a reader decides what to leave out. */
+  var CLICK_IDS = { fbclid: 'facebook', gclid: 'google', gbraid: 'google', wbraid: 'google', dclid: 'google', msclkid: 'bing', ttclid: 'tiktok', twclid: 'x', igshid: 'instagram', yclid: 'yandex' };
+  var STRIP_PARAMS = Object.keys(CLICK_IDS).concat(['mc_eid', 'mwid', 'mwes']);
+  // The page address with ad click ids and the footer's own hand-off tags removed, so they are not stored.
+  function cleanPageUrl() {
+    var base = location.href.split('#')[0];
+    try {
+      var u = new URL(base);
+      STRIP_PARAMS.forEach(function (k) { u.searchParams.delete(k); });
+      return u.toString();
+    } catch (e) { return base; }
+  }
+  function clickIdType() {
+    try {
+      var q = new URLSearchParams(location.search);
+      for (var k in CLICK_IDS) if (q.has(k)) return k;
+    } catch (e) {}
+    return '';
+  }
+
+  var BOT_UA = /meta-webindexer|meta-externalagent|facebookexternalhit|facebot|bot\b|crawl|spider|slurp|headlesschrome|lighthouse|pagespeed|preview|python-requests|curl\/|wget|scrapy/i;
+  var inputSeen = false;
+  ['pointerdown', 'mousedown', 'mousemove', 'keydown', 'touchstart', 'wheel', 'click'].forEach(function (n) {
+    window.addEventListener(n, function (e) { if (e.isTrusted) inputSeen = true; }, { passive: true, capture: true });
+  });
+  // '' when nothing looks off. Otherwise a short reason. 'no-input' applies only to scroll and engagement events,
+  // because real visitors always touch, click, type or wheel before those fire.
+  function automationHint(event) {
+    try {
+      if (BOT_UA.test(navigator.userAgent || '')) return 'ua-crawler';
+      if (navigator.webdriver) return 'webdriver';
+      if (!inputSeen && (event === 'mw_scroll' || event === 'mw_engaged')) return 'no-input';
+    } catch (e) {}
+    return '';
+  }
+
+  function sourceFromRef(h) {
+    if (!h) return '';
+    if (/(^|\.)(facebook|fb)\.com$|^fb\.me$/.test(h)) return 'facebook';
+    if (/(^|\.)instagram\.com$/.test(h)) return 'instagram';
+    if (/(^|\.)(twitter|x)\.com$|^t\.co$/.test(h)) return 'x';
+    if (/(^|\.)reddit\.com$/.test(h)) return 'reddit';
+    if (/(^|\.)(linkedin\.com|lnkd\.in)$/.test(h)) return 'linkedin';
+    if (/(^|\.)producthunt\.com$/.test(h)) return 'producthunt';
+    if (/(^|\.)news\.ycombinator\.com$/.test(h)) return 'hackernews';
+    if (/(^|\.)google\./.test(h)) return 'google';
+    if (/(^|\.)bing\.com$/.test(h)) return 'bing';
+    if (/(^|\.)duckduckgo\.com$/.test(h)) return 'duckduckgo';
+    return h.slice(0, 40);
+  }
+  // First-touch source for this visit (this tab, until the visit ID renews). utm_* and $referrer keep meaning "this page";
+  // entry_source says how the visitor first reached any Minor Works page. prev_site is the property they came from, if any.
+  var OUTSIDE_MED = function (m) { return !(m === 'crosspromo' || m === 'footer' || m === 'share'); };
+  function entryAttribution() {
+    var out = {}, cur = null, q = null, ref = refHost(), sess = '';
+    try { q = new URLSearchParams(location.search); } catch (e) {}
+    try { var v = psid(); sess = v ? v.id : ''; } catch (e) {}
+    var medium = q ? q.get('utm_medium') : '', usrc = q ? (q.get('utm_source') || '') : '';
+    var managed = {}; try { managed = managedHosts(); } catch (e) {}
+    var internalRef = ref && (managed[ref] || ref === location.hostname.replace(/^www\./, ''));
+    var carried = q ? (q.get('mwes') || '') : '';
+    var cid = clickIdType();
+    if (usrc && OUTSIDE_MED(medium)) cur = { source: usrc.toLowerCase().slice(0, 30), via: 'utm' };
+    else if (cid && !internalRef) cur = { source: CLICK_IDS[cid], via: 'click_id', cid: cid, ref: ref && !internalRef ? ref : '' };
+    else if (/^[a-z0-9._-]{1,30}$/.test(carried)) cur = { source: carried, via: 'carried' };
+    else if (ref && !internalRef) cur = { source: sourceFromRef(ref), via: 'referrer', ref: ref };
+    else if (internalRef || !OUTSIDE_MED(medium)) cur = { source: 'property', via: 'property' };
+    else cur = { source: 'direct', via: 'direct' };
+    var kept = null;
+    try { kept = JSON.parse(sessionStorage.getItem('mw:entry') || 'null'); } catch (e) {}
+    var useCur = !kept || kept.sid !== sess ||
+      ((cur.via === 'utm' || cur.via === 'click_id') && (kept.source !== cur.source || kept.via !== cur.via)) ||
+      ((kept.via === 'direct' || kept.via === 'property') && cur.via !== 'direct' && cur.via !== 'property');
+    var e = useCur ? cur : kept;
+    if (useCur) { e.sid = sess; try { sessionStorage.setItem('mw:entry', JSON.stringify(e)); } catch (x) {} }
+    out.entry_source = e.source;
+    out.entry_via = e.via;
+    if (e.ref) out.entry_referrer_domain = e.ref;
+    if (e.cid) out.entry_click_id_type = e.cid;
+    if (internalRef && ref !== location.hostname.replace(/^www\./, '')) out.prev_site = (usrc && !OUTSIDE_MED(medium)) ? usrc.slice(0, 30) : ref;
+    else if (usrc && !OUTSIDE_MED(medium)) out.prev_site = usrc.slice(0, 30);
+    return out;
+  }
+
   function phProps(extra) {
     var p = {
       $lib: 'mw-footer',
       $lib_version: VERSION,
-      $current_url: location.href.split('#')[0],
+      $current_url: cleanPageUrl(),
       $host: location.hostname,
       $pathname: location.pathname,
       $referrer: document.referrer || '$direct',
       $referring_domain: refHost() || '$direct',
       $device_type: deviceClass(),
       site: current ? current.id : (ds.site || ''),
-      footer_version: VERSION
+      footer_version: VERSION,
+      footer_variant: trackOnly ? 'track' : 'full',
+      analytics_schema: 2
     };
     var vs = psid();
     if (vs && !sdkSite()) p.$session_id = vs.id; // on SDK sites only the SDK's own session id is used
@@ -369,6 +497,8 @@
       var et = entryUtm();
       for (var ek in et) p['entry_' + ek] = et[ek];
     } catch (e) {}
+    try { var ea = entryAttribution(); for (var ak in ea) p[ak] = ea[ak]; } catch (e) {}
+    var cidt = clickIdType(); if (cidt) p.click_id_type = cidt;
     if (extra) for (var k in extra) p[k] = extra[k];
     return p;
   }
@@ -477,7 +607,7 @@
   }
   function startNativeView() {
     if (!nativeOn() || sdkSendsPageviews()) return;
-    np = { path: location.pathname, url: location.href.split('#')[0], t: Date.now(), scroll: depthNow(), h: 0, left: false };
+    np = { path: location.pathname, url: cleanPageUrl(), t: Date.now(), scroll: depthNow(), h: 0, left: false };
     phSend('$pageview', phProps({ $raw_user_agent: String(navigator.userAgent || '').slice(0, 300) }));
     hookHistory();
   }
@@ -545,7 +675,9 @@
       if (from && /^mw_[a-z0-9]{8,32}$/.test(from)) {
         var mine = anonId();
         if (mine && from !== mine) phSend('$create_alias', { distinct_id: mine, alias: from, site: current.id });
-        q.delete('mwid');
+      }
+      if (q.has('mwid') || q.has('mwes')) {
+        q.delete('mwid'); q.delete('mwes');
         var qs = q.toString();
         history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
       }
@@ -1013,6 +1145,8 @@
   });
 
   function bind() {
+    document.addEventListener('click', onHandoffClick, true);
+    document.addEventListener('auxclick', onHandoffClick, true);
     root.addEventListener('click', function (e) {
       var t = e.target;
       var btn = t.closest && t.closest('button[data-share]');
@@ -1034,6 +1168,13 @@
       if (viewSent) return;
       viewSent = true;
       var vp = { shown: (root.__related || []).join(',') };
+      // An exposure is not a visit. These say how the footer came into view, so "seen on load" can be told from "scrolled to".
+      try {
+        var tl = (window.performance && performance.now) ? performance.now() : 0;
+        vp.seconds_since_load = Math.round(tl / 100) / 10;
+        vp.had_input = inputSeen;
+        vp.exposure = (inputSeen || (window.pageYOffset || 0) > 5) ? 'scrolled' : 'initial';
+      } catch (e) {}
       try {
         var q = new URLSearchParams(location.search), med = q.get('utm_medium');
         if ((med === 'footer' || med === 'share') && q.get('utm_source')) {
