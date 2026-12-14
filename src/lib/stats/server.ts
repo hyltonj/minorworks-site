@@ -61,15 +61,24 @@ export async function gate(passphrase: unknown): Promise<NextResponse | null> {
 export async function hq(tag: string, query: string): Promise<unknown[][]> {
   const key = process.env.POSTHOG_PERSONAL_API_KEY;
   if (!key) throw new Error("PostHog key not set");
+  // Ranked lists already specify their own limit. Full series must outgrow
+  // PostHog's implicit 100 rows, including the previous comparison period.
+  const fullSeries = !/\blimit\s+\d+\s*$/i.test(query);
+  const maxRows = 10000;
+  const sql = fullSeries ? `${query} LIMIT ${maxRows}` : query;
   const res = await fetch(`${POSTHOG_APP}/api/projects/${PROJECT_ID}/query/`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-    body: JSON.stringify({ query: { kind: "HogQLQuery", query: `/* q:${tag} */ ${query}` }, refresh: "blocking" }),
+    body: JSON.stringify({ query: { kind: "HogQLQuery", query: `/* q:${tag} */ ${sql}` }, refresh: "blocking" }),
     cache: "no-store",
   });
   if (!res.ok) throw new Error(`PostHog ${res.status} (${tag})`);
-  const j = (await res.json()) as { results?: unknown[][] };
-  return j.results || [];
+  const j = (await res.json()) as { results?: unknown[][]; hasMore?: boolean };
+  if (!Array.isArray(j.results)) throw new Error(`Missing PostHog results (${tag})`);
+  if (fullSeries && (j.hasMore || j.results.length >= maxRows)) {
+    throw new Error(`Incomplete PostHog report (${tag})`);
+  }
+  return j.results;
 }
 
 /** Runs tasks with a small concurrency limit so PostHog is never hit with dozens of queries at once. */
