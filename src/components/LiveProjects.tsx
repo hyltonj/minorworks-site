@@ -385,13 +385,13 @@ const PROJECTS: Project[] = [
     Artboard: UnsaidArtboard,
   },
   {
-    key: "rankandfile",
-    name: "Rank & File",
+    key: "margin",
+    name: "Margin",
     tagline:
-      "Five countries. One surprising statistic. Rank them, then discover how the world really compares. Five new rounds every day.",
-    href: "https://rankandfile.minorworks.co",
-    cta: "Play Rank & File",
-    Artboard: RankAndFileArtboard,
+      "A scratch calculator and ledger for Chrome. Collect numbers from around the web, keep each one tied to its source, and see what they add up to.",
+    href: "https://margin.minorworks.co",
+    cta: "See Margin",
+    Artboard: MarginArtboard,
   },
   {
     key: "unitedstats",
@@ -437,15 +437,6 @@ const PROJECTS: Project[] = [
     href: "https://threestars.minorworks.co",
     cta: "Play today's five",
     Artboard: ThreeStarsArtboard,
-  },
-  {
-    key: "margin",
-    name: "Margin",
-    tagline:
-      "A scratch calculator and ledger for Chrome. Collect numbers from around the web, keep each one tied to its source, and see what they add up to.",
-    href: "https://margin.minorworks.co",
-    cta: "See Margin",
-    Artboard: MarginArtboard,
   },
   {
     key: "qrtipsheet",
