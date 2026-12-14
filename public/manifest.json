@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-03",
+  "updated": "2026-12-14",
   "studio": {
     "name": "Minor Works Studio",
     "short": "Minor Works",
@@ -89,6 +89,7 @@
     },
     {
       "id": "rankandfile",
+      "promote": false,
       "name": "Rank and File",
       "url": "https://rankandfile.minorworks.co",
       "group": "almanac",
