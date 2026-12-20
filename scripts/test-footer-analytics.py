@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Footer analytics regression tests (footer.js 1.11.0).
+Footer analytics regression tests (footer.js 1.12.0: includes game_started / game_finished).
 
 Runs the real public/footer.js and public/manifest.json in headless Chromium. Every Minor Works host and PostHog
 are answered locally by request interception, so nothing is sent anywhere and no real site is touched.
@@ -37,17 +37,19 @@ def check(name, ok, detail=''):
     print(('PASS ' if ok else 'FAIL ') + name + (('  [' + str(detail) + ']') if detail and not ok else ''))
 
 
-def page_html(site, mode='', twice=False, tall=True, handoff=False):
-    tag = '<script src="https://minorworks.co/footer.js" data-site="%s"%s%s defer></script>' % (site, (' data-mode="%s"' % mode) if mode else '', ' data-handoff="links"' if handoff else '')
+def page_html(site, mode='', twice=False, tall=True, handoff=False, previews=False):
+    tag = '<script src="https://minorworks.co/footer.js" data-site="%s"%s%s%s defer></script>' % (site, (' data-mode="%s"' % mode) if mode else '', ' data-handoff="links"' if handoff else '', ' data-previews="on"' if previews else '')
     body = ('<div style="height:3000px">tall page</div>' if tall else '<p>short page</p>')
     body += '<a id="card" href="https://herethen.minorworks.co/about">card</a> <a id="ext" href="https://example.org/x">ext</a> <a id="same" href="/local">same</a>'
     return '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>%s</title></head><body>%s%s%s</body></html>' % (site, body, tag, tag if twice else '')
 
 
 class Rig:
-    def __init__(self, browser, ua=HUMAN_UA, webdriver_hidden=True, viewport=None, dnt=False):
+    def __init__(self, browser, ua=HUMAN_UA, webdriver_hidden=True, viewport=None, dnt=False, tz=None, previews=False, init=None):
         self.events = []
         args = dict(user_agent=ua)
+        if tz:
+            args['timezone_id'] = tz
         if viewport:
             args.update(viewport=viewport, is_mobile=True, has_touch=True)
         self.ctx = browser.new_context(**args)
@@ -59,6 +61,9 @@ class Rig:
         self.twice = False
         self.tall = True
         self.handoff = False
+        self.previews = previews
+        for script in (init or []):
+            self.ctx.add_init_script(script)
         self.ctx.route('**/*', self._route)
 
     def _route(self, route):
@@ -77,7 +82,7 @@ class Rig:
         if u.hostname in SITES and u.path == '/api/owner':
             return route.fulfill(status=404, body='')
         if u.hostname in SITES:
-            return route.fulfill(status=200, body=page_html(SITES[u.hostname], self.mode, self.twice, self.tall, self.handoff), content_type='text/html')
+            return route.fulfill(status=200, body=page_html(SITES[u.hostname], self.mode, self.twice, self.tall, self.handoff, self.previews), content_type='text/html')
         return route.fulfill(status=204, body='')  # anything else (fonts, GA, images) is ignored
 
     def named(self, name):
@@ -299,6 +304,231 @@ def run():
         r.handoff = True
         pg, href = card_href(r, '#card')
         check('opted out: no id is handed over', 'mwid' not in href and 'mwes' not in href, href)
+        r.ctx.close()
+
+        # 11. Game events (1.12.0): game_started and game_finished through the footer -----------------------------------
+        GAME_NAMES = ('game_started', 'game_finished')
+        ALLOWED = {'attempt_id', 'outcome', 'score', 'score_max', 'play_kind', 'puzzle_id', 'puzzle_date', 'game_mode', 'duration_s', 'analytics_event_schema'}
+        GOOD = {'attempt_id': 'a1b2c3', 'play_kind': 'daily', 'puzzle_date': '2026-12-20', 'puzzle_id': 'op-2026.12.20', 'game_mode': 'five-set', 'score': 27, 'score_max': 50}
+
+        def send(pg, name, props):
+            pg.evaluate("([n, p]) => window.dispatchEvent(new CustomEvent('mwfooter:send', { detail: { name: n, props: p } }))", [name, props])
+
+        def games(rig, aid=None):
+            out = [e for e in rig.events if e.get('event') in GAME_NAMES]
+            return [e for e in out if aid is None or e['properties'].get('attempt_id') == aid]
+
+        def open_page(rig, url='https://minorworks.co/'):
+            pg = rig.ctx.new_page()
+            pg.goto(url)
+            settle(pg, 1200)
+            return pg
+
+        # 11a. good properties arrive with site and footer_version; extras and finish-only fields are dropped
+        r = Rig(browser)
+        pg = open_page(r)
+        base_keys = set(r.named('mw_pageview')[0]['properties']) | {'is_internal', 'role', 'suspected_automation', 'automation_hint'}
+        extras = {'answer': 'secret-answer-xyz', 'email': 'someone@example.org', 'free_text': 'hello there', 'site': 'evil', 'footer_version': '0.0.1', '$ip': '1.2.3.4', 'outcome': 'win', 'duration_s': 95}
+        send(pg, 'game_started', dict(GOOD, **extras))
+        settle(pg, 500)
+        gs = games(r, 'a1b2c3')
+        check('game_started: one request reaches PostHog', len(gs) == 1 and gs[0]['event'] == 'game_started', len(gs))
+        gp = (gs or [{'properties': {}}])[0]['properties']
+        check('game_started: site and footer_version come from the footer', gp.get('site') == 'minorworks.co' and gp.get('footer_version') == VERSION, (gp.get('site'), gp.get('footer_version')))
+        check('game_started: $host is the page host', gp.get('$host') == 'minorworks.co', gp.get('$host'))
+        check('game_started: allowed properties kept', all(gp.get(k) == v for k, v in GOOD.items()) and gp.get('analytics_event_schema') == 1, {k: gp.get(k) for k in GOOD})
+        check('game_started: extra properties dropped', not any(k in gp for k in ('answer', 'email', 'free_text', '$ip')) and 'secret-answer-xyz' not in json.dumps(r.events), [k for k in ('answer', 'email', 'free_text', '$ip') if k in gp])
+        check('game_started: nothing outside the allow-list or the footer own fields', not (set(gp) - base_keys - ALLOWED), sorted(set(gp) - base_keys - ALLOWED))
+        check('game_started: outcome and duration_s are finish-only', 'outcome' not in gp and 'duration_s' not in gp, (gp.get('outcome'), gp.get('duration_s')))
+        send(pg, 'game_finished', dict(GOOD, outcome='complete', duration_s=95))
+        settle(pg, 500)
+        gf = games(r, 'a1b2c3')
+        gf = [e for e in gf if e['event'] == 'game_finished']
+        fp = (gf or [{'properties': {}}])[0]['properties']
+        check('game_finished: arrives with outcome and duration_s', len(gf) == 1 and fp.get('outcome') == 'complete' and fp.get('duration_s') == 95 and fp.get('analytics_event_schema') == 1, (len(gf), fp.get('outcome'), fp.get('duration_s')))
+        check('game events carry no automation flag on a human visit', not (gp.get('suspected_automation') or fp.get('suspected_automation')))
+
+        # 11b. unknown names and bad values are dropped
+        r.clear()
+        for nm in ('game_cheated', 'puzzle_started', 'constructor', '__proto__', 'toString', 'hasOwnProperty', 123, None):
+            send(pg, nm, {'attempt_id': 'zz1'})
+        pg.evaluate("window.dispatchEvent(new CustomEvent('mwfooter:send'))")
+        pg.evaluate("window.dispatchEvent(new CustomEvent('mwfooter:send', { detail: null }))")
+        settle(pg, 500)
+        check('unknown event names: nothing sent', len(r.events) == 0, [e.get('event') for e in r.events])
+        bad = {'attempt_id': 'bad1', 'outcome': 'won', 'score': -1, 'score_max': 100001, 'play_kind': 'weekly', 'puzzle_date': '2026-02-30',
+               'game_mode': 'Bad Mode!', 'duration_s': 90000, 'puzzle_id': 'has space'}
+        send(pg, 'game_finished', bad)
+        send(pg, 'game_finished', {'attempt_id': 'bad2', 'score': 1.5, 'score_max': '12', 'duration_s': 2.5, 'puzzle_date': '12/20/2026', 'game_mode': 'x' * 33, 'puzzle_id': 'p' * 65})
+        settle(pg, 500)
+        b1 = games(r, 'bad1'); b2 = games(r, 'bad2')
+        check('bad values: the event is kept and each bad property is dropped', len(b1) == 1 and not (set(b1[0]['properties']) & (set(bad) - {'attempt_id'})), sorted(set(b1[0]['properties']) & set(bad)) if b1 else 'no event')
+        check('bad values: fractions, strings and over-long text dropped', len(b2) == 1 and not (set(b2[0]['properties']) & {'score', 'score_max', 'duration_s', 'puzzle_date', 'game_mode', 'puzzle_id'}), sorted(set(b2[0]['properties']) & {'score', 'score_max', 'duration_s', 'puzzle_date', 'game_mode', 'puzzle_id'}) if b2 else 'no event')
+        send(pg, 'game_finished', {'attempt_id': 'edge1', 'score': 0, 'score_max': 100000, 'duration_s': 86400, 'outcome': 'gave_up', 'play_kind': 'practice', 'puzzle_date': '2028-02-29'})
+        send(pg, 'game_finished', {'attempt_id': 'edge2', 'outcome': 'win', 'play_kind': 'bonus'})
+        send(pg, 'game_finished', {'attempt_id': 'edge3', 'outcome': 'loss', 'play_kind': 'archive'})
+        settle(pg, 500)
+        e1 = (games(r, 'edge1') or [{'properties': {}}])[0]['properties']
+        check('boundary values accepted: 0, 100000, 86400, leap day, gave_up, practice',
+              e1.get('score') == 0 and e1.get('score_max') == 100000 and e1.get('duration_s') == 86400 and e1.get('outcome') == 'gave_up'
+              and e1.get('play_kind') == 'practice' and e1.get('puzzle_date') == '2028-02-29', {k: e1.get(k) for k in ALLOWED})
+        check('every outcome and play_kind value is accepted', games(r, 'edge2') and games(r, 'edge2')[0]['properties'].get('outcome') == 'win' and games(r, 'edge3') and games(r, 'edge3')[0]['properties'].get('outcome') == 'loss' and games(r, 'edge3')[0]['properties'].get('play_kind') == 'archive')
+
+        # 11c. missing or invalid attempt_id: nothing sent
+        r.clear()
+        for nm in GAME_NAMES:
+            send(pg, nm, {'play_kind': 'daily'})
+            send(pg, nm, {'attempt_id': ''})
+            send(pg, nm, {'attempt_id': 'a' * 65})
+            send(pg, nm, {'attempt_id': 'has space'})
+            send(pg, nm, {'attempt_id': 'semi;colon'})
+            send(pg, nm, {'attempt_id': 12345})
+            send(pg, nm, {'attempt_id': {'x': 1}})
+            send(pg, nm, None)
+            send(pg, nm, 'a1b2c3')
+        settle(pg, 500)
+        check('missing or invalid attempt_id: nothing sent', len(r.events) == 0, [(e.get('event'), e['properties'].get('attempt_id')) for e in r.events])
+        send(pg, 'game_started', {'attempt_id': 'A' * 64})
+        send(pg, 'game_started', {'attempt_id': 'Mixed_Case-9'})
+        settle(pg, 400)
+        check('64-character and mixed-case attempt ids are valid', len(games(r)) == 2, len(games(r)))
+
+        # 11d. the same (event, attempt_id) twice: one request, kept across a reload; last 200 pairs kept
+        r.clear()
+        send(pg, 'game_started', {'attempt_id': 'dup1'})
+        send(pg, 'game_started', {'attempt_id': 'dup1', 'score': 5})
+        send(pg, 'game_finished', {'attempt_id': 'dup1'})
+        send(pg, 'game_finished', {'attempt_id': 'dup1'})
+        settle(pg, 500)
+        check('same attempt_id twice: one request per event name', len(games(r, 'dup1')) == 2 and sorted(e['event'] for e in games(r, 'dup1')) == ['game_finished', 'game_started'], [e['event'] for e in games(r, 'dup1')])
+        pg.reload()
+        settle(pg, 1200)
+        send(pg, 'game_started', {'attempt_id': 'dup1'})
+        settle(pg, 400)
+        check('same attempt_id after a reload: still one request', len(games(r, 'dup1')) == 2, len(games(r, 'dup1')))
+        stored = pg.evaluate("JSON.parse(localStorage.getItem('mw:game-sent') || '[]')")
+        check('sent pairs are kept in localStorage under mw:game-sent', 'game_started:dup1' in stored and 'game_finished:dup1' in stored, stored[-4:])
+        pg.evaluate("for (let i = 0; i < 205; i++) window.dispatchEvent(new CustomEvent('mwfooter:send', { detail: { name: 'game_started', props: { attempt_id: 'cap' + i } } }))")
+        settle(pg, 800)
+        stored = pg.evaluate("JSON.parse(localStorage.getItem('mw:game-sent') || '[]')")
+        check('only the last 200 pairs are kept', len(stored) == 200 and stored[-1] == 'game_started:cap204' and 'game_started:cap4' not in stored and 'game_started:cap5' in stored, (len(stored), stored[:1]))
+        before = len(games(r, 'cap0'))
+        send(pg, 'game_started', {'attempt_id': 'cap0'})
+        settle(pg, 400)
+        check('a pair that fell out of the last 200 can be sent again', len(games(r, 'cap0')) == before + 1, (before, len(games(r, 'cap0'))))
+        r.ctx.close()
+
+        # 11e. queued before the footer loads: sent once after boot, then push() sends at once
+        QUEUE_INIT = ("window.MWFooterQueue = window.MWFooterQueue || [];"
+                      "window.MWFooterQueue.push({ name: 'game_started', props: { attempt_id: 'q1', play_kind: 'daily', answer: 'nope' } });"
+                      "window.MWFooterQueue.push({ name: 'game_started', props: { play_kind: 'daily' } });"
+                      "window.MWFooterQueue.push({ name: 'bogus', props: { attempt_id: 'q2' } });"
+                      "window.MWFooterQueue.push(null);")
+        r = Rig(browser, init=[QUEUE_INIT])
+        pg = open_page(r)
+        q1 = games(r, 'q1')
+        q1p = (q1 or [{'properties': {}}])[0]['properties']
+        check('queued before load: sent once after boot', len(q1) == 1 and q1[0]['event'] == 'game_started', len(q1))
+        check('queued before load: invalid and unknown items dropped, extras dropped', len(games(r)) == 1 and 'answer' not in q1p and not games(r, 'q2'), len(games(r)))
+        check('queued before load: site and footer_version are right', q1p.get('site') == 'minorworks.co' and q1p.get('footer_version') == VERSION)
+        kind = pg.evaluate("[Array.isArray(window.MWFooterQueue), typeof window.MWFooterQueue.push]")
+        check('the queue is replaced by an object with push()', kind == [False, 'function'], kind)
+        pg.evaluate("window.MWFooterQueue = window.MWFooterQueue || []; window.MWFooterQueue.push({ name: 'game_finished', props: { attempt_id: 'q1', outcome: 'complete' } })")
+        settle(pg, 400)
+        check('push() after boot sends straight away', len(games(r, 'q1')) == 2 and games(r, 'q1')[-1]['event'] == 'game_finished', len(games(r, 'q1')))
+        pg.reload()
+        settle(pg, 1200)
+        check('the same queued item after a reload is not counted twice', len(games(r, 'q1')) == 2, len(games(r, 'q1')))
+        r.ctx.close()
+
+        # 11f. consent, opt-out, GPC and Do Not Track: nothing sent
+        r = Rig(browser, tz='Europe/Berlin')
+        pg = open_page(r)
+        send(pg, 'game_started', {'attempt_id': 'eu0'})
+        settle(pg, 500)
+        check('EU time zone, no consent yet: nothing sent', len(r.events) == 0, len(r.events))
+        pg.locator('button[data-consent="granted"]').first.click()
+        settle(pg, 800)
+        r.clear()
+        send(pg, 'game_started', {'attempt_id': 'eu0'})
+        send(pg, 'game_started', {'attempt_id': 'eu1'})
+        settle(pg, 500)
+        check('EU, after Accept: sent, and a pair dropped before consent can still be sent', len(games(r, 'eu0')) == 1 and len(games(r, 'eu1')) == 1, (len(games(r, 'eu0')), len(games(r, 'eu1'))))
+        r.ctx.close()
+
+        r = Rig(browser, tz='Europe/Berlin', init=["localStorage.setItem('mw:consent', 'denied');"])
+        pg = open_page(r)
+        send(pg, 'game_started', {'attempt_id': 'den1'})
+        settle(pg, 500)
+        check('EU, consent denied: nothing sent', len(r.events) == 0, len(r.events))
+        r.ctx.close()
+
+        for label, rig_args in (
+            ('mw-optout', dict(init=["localStorage.setItem('mw-optout', '1');"])),
+            ('Global Privacy Control', dict(init=["Object.defineProperty(navigator, 'globalPrivacyControl', { get: () => true });"])),
+            ('Do Not Track', dict(dnt=True)),
+        ):
+            r = Rig(browser, **rig_args)
+            pg = open_page(r)
+            send(pg, 'game_started', {'attempt_id': 'opt1'})
+            send(pg, 'game_finished', {'attempt_id': 'opt1', 'outcome': 'complete'})
+            pg.evaluate("window.MWFooterQueue = window.MWFooterQueue || []; window.MWFooterQueue.push({ name: 'game_started', props: { attempt_id: 'opt2' } })")
+            settle(pg, 500)
+            check(label + ': no game event and no events at all', len(r.events) == 0, [e.get('event') for e in r.events])
+            r.ctx.close()
+
+        # 11g. owner mode, preview hosts, automation flag, tracking-only pages
+        r = Rig(browser, init=["localStorage.setItem('mw:owner', 'mw_owner_0123456789abcdef');"])
+        pg = open_page(r)
+        send(pg, 'game_started', {'attempt_id': 'own1'})
+        settle(pg, 500)
+        o = games(r, 'own1')
+        check('owner mode: game event is flagged is_internal', len(o) == 1 and o[0]['properties'].get('is_internal') is True and o[0].get('distinct_id') == 'mw_owner_0123456789abcdef', (len(o), o[0]['properties'].get('is_internal') if o else None))
+        r.ctx.close()
+
+        SITES['deploy-preview-9--minorworks.netlify.app'] = 'minorworks.co'
+        r = Rig(browser)
+        pg = open_page(r, 'https://deploy-preview-9--minorworks.netlify.app/')
+        send(pg, 'game_started', {'attempt_id': 'prev1'})
+        settle(pg, 500)
+        check('preview host: game event not sent', len(r.events) == 0, len(r.events))
+        r.ctx.close()
+        r = Rig(browser, previews=True)
+        pg = open_page(r, 'https://deploy-preview-9--minorworks.netlify.app/')
+        send(pg, 'game_started', {'attempt_id': 'prev1'})
+        settle(pg, 500)
+        check('preview host with data-previews="on": game event sent', len(games(r, 'prev1')) == 1, len(games(r, 'prev1')))
+        r.ctx.close()
+        del SITES['deploy-preview-9--minorworks.netlify.app']
+
+        r = Rig(browser, ua=META_UA)
+        pg = open_page(r)
+        send(pg, 'game_started', {'attempt_id': 'bot1'})
+        settle(pg, 500)
+        b = games(r, 'bot1')
+        check('crawler user agent: game event is sent with the automation flag, not dropped', len(b) == 1 and b[0]['properties'].get('suspected_automation') is True, (len(b), b[0]['properties'].get('suspected_automation') if b else None))
+        r.ctx.close()
+
+        r = Rig(browser)
+        r.mode = 'track'
+        pg = open_page(r, 'https://dappled.minorworks.co/')
+        send(pg, 'game_started', {'attempt_id': 'trk1', 'play_kind': 'practice'})
+        settle(pg, 500)
+        t = games(r, 'trk1')
+        check('tracking-only page (data-mode="track"): game event sent for the right site', len(t) == 1 and t[0]['properties'].get('site') == 'dappled' and t[0]['properties'].get('$host') == 'dappled.minorworks.co', (len(t), t[0]['properties'].get('site') if t else None))
+        r.ctx.close()
+
+        # 11h. contact_submit works as before and takes nothing from the game list
+        r = Rig(browser)
+        pg = open_page(r)
+        r.clear()
+        send(pg, 'contact_submit', {'from_site': 'Dappled!!', 'attempt_id': 'leak1', 'score': 9, 'message': 'typed text'})
+        settle(pg, 500)
+        cs = r.named('contact_submit')
+        cp = (cs or [{'properties': {}}])[0]['properties']
+        check('contact_submit unchanged: sent with a cleaned from_site', len(cs) == 1 and cp.get('from_site') == 'dappled', (len(cs), cp.get('from_site')))
+        check('contact_submit unchanged: no game or typed fields pass', not any(k in cp for k in ('attempt_id', 'score', 'message')) and 'typed text' not in json.dumps(r.events), [k for k in ('attempt_id', 'score', 'message') if k in cp])
+        check('contact_submit does not create a game event', len(games(r)) == 0)
         r.ctx.close()
 
         browser.close()

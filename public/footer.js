@@ -1,4 +1,4 @@
-/*! Minor Works shared footer · v1.11.0
+/*! Minor Works shared footer · v1.12.0
  *  One script, one manifest, every property.
  *  Usage:  <script src="https://minorworks.co/footer.js" data-site="dappled" defer></script>
  *  Tracking only (no visible footer; for sites with their own footer):
@@ -6,6 +6,9 @@
  *          Then link "Privacy choices" to: window.MWFooter && MWFooter.openPrivacyChoices()
  *  Docs:   see INSTALL.md; event definitions in docs/analytics-events.md
  *  Homepage-style links also carry the cross-site hand-off when the tag has data-handoff="links" (off by default).
+ *  1.12.0: games can report game_started and game_finished through the footer. A game pushes onto window.MWFooterQueue
+ *          (or dispatches 'mwfooter:send'); only allow-listed, cleaned properties pass, and each event goes through the
+ *          same consent, opt-out, owner, automation and preview-host rules as every other event.
  *  1.11.0: analytics integrity. Every event now says if it looks automated (flag only, nothing is dropped), carries
  *          first-touch source separately from the previous site, hides ad click ids from stored URLs, and footer_view
  *          says whether it was an initial or a scrolled exposure.
@@ -13,7 +16,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.11.0';
+  var VERSION = '1.12.0';
   if (window.__mwFooter || window.__mwFooterBooting) return; // a second copy of this script does nothing
   window.__mwFooterBooting = true;
 
@@ -1134,15 +1137,114 @@
     }
   }
 
-  // The contact page reports a successful send by name only. Nothing else may use this door, and no typed text passes through.
+  /* ---------- game events (1.12.0) ----------
+     A game reports one start and one finish per play by name only. Two names pass this door: game_started and game_finished.
+     Only the properties listed below survive, each cleaned; anything else (answers, free text, extra fields) is dropped.
+     The games own the attempt id. The sent-list below only catches repeats from a refresh or a resume. */
+  var GAME_EVENTS = { game_started: 1, game_finished: 1 };
+  var GAME_SENT_KEY = 'mw:game-sent';
+  var GAME_SENT_MAX = 200;
+  var GAME_OUTCOMES = ['win', 'loss', 'complete', 'gave_up'];
+  var GAME_PLAY_KINDS = ['daily', 'archive', 'practice', 'bonus'];
+  var gameSentMem = [];   // fallback when local storage is unavailable
+  var gamePending = [];   // events that arrived before the first render (manifest and site not known yet)
+  var gamePoll = null;
+
+  function hasOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function wholeNumber(v, max) { return typeof v === 'number' && isFinite(v) && Math.floor(v) === v && v >= 0 && v <= max ? v : null; }
+  function realDate(s) {
+    if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    var t = new Date(s + 'T00:00:00Z');
+    return !isNaN(t.getTime()) && t.toISOString().slice(0, 10) === s;
+  }
+  // Returns the cleaned properties, or null when the event must be dropped (no valid attempt_id).
+  function cleanGameProps(name, p) {
+    if (!p || typeof p !== 'object') return null;
+    var aid = p.attempt_id;
+    if (typeof aid !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(aid)) return null;
+    var out = { attempt_id: aid, analytics_event_schema: 1 };
+    var n;
+    if (name === 'game_finished' && typeof p.outcome === 'string' && GAME_OUTCOMES.indexOf(p.outcome) >= 0) out.outcome = p.outcome;
+    if ((n = wholeNumber(p.score, 100000)) !== null) out.score = n;
+    if ((n = wholeNumber(p.score_max, 100000)) !== null) out.score_max = n;
+    if (typeof p.play_kind === 'string' && GAME_PLAY_KINDS.indexOf(p.play_kind) >= 0) out.play_kind = p.play_kind;
+    if (typeof p.puzzle_id === 'string' && /^[A-Za-z0-9_.-]{1,64}$/.test(p.puzzle_id)) out.puzzle_id = p.puzzle_id;
+    if (realDate(p.puzzle_date)) out.puzzle_date = p.puzzle_date;
+    if (typeof p.game_mode === 'string' && /^[a-z0-9-]{1,32}$/.test(p.game_mode)) out.game_mode = p.game_mode;
+    if (name === 'game_finished' && (n = wholeNumber(p.duration_s, 86400)) !== null) out.duration_s = n;
+    return out;
+  }
+  // Same conditions phSend applies, checked first so a pair is only marked as sent when it will really go out.
+  // Keep the preview-host pattern in step with phSend.
+  function gameSendable() {
+    var cfg = M.analytics && M.analytics.posthog;
+    if (!cfg || !cfg.key || optedOut() || typeof fetch !== 'function') return false;
+    if (/(^|\.)(vercel\.app|netlify\.app|localhost)$|^127\.|^0\.0\.0\.0$/.test(location.hostname) && ds.previews !== 'on') return false;
+    return !!anonId();
+  }
+  function gameSentList() {
+    try {
+      var a = JSON.parse(localStorage.getItem(GAME_SENT_KEY) || '[]');
+      if (Array.isArray(a)) return a;
+    } catch (e) {}
+    return gameSentMem;
+  }
+  function gameSendOnce(name, clean) {
+    if (!gameSendable()) return;
+    var key = name + ':' + clean.attempt_id;
+    var list = gameSentList();
+    if (list.indexOf(key) >= 0 || gameSentMem.indexOf(key) >= 0) return;
+    list = list.concat(key).slice(-GAME_SENT_MAX);
+    gameSentMem = gameSentMem.concat(key).slice(-GAME_SENT_MAX);
+    try { localStorage.setItem(GAME_SENT_KEY, JSON.stringify(list)); } catch (e) {}
+    track(name, clean);
+  }
+  function gameFlush() {
+    if (!current) return false;
+    var items = gamePending; gamePending = [];
+    items.forEach(function (it) { try { gameSendOnce(it.name, it.clean); } catch (x) {} });
+    return true;
+  }
+  function gameDoor(name, props) {
+    if (typeof name !== 'string' || !hasOwn(GAME_EVENTS, name)) return;
+    var clean = cleanGameProps(name, props);
+    if (!clean) return;
+    if (current) { gameSendOnce(name, clean); return; }
+    // Too early: the site and manifest are not known until the first render. Hold the event briefly.
+    if (gamePending.length < 50) gamePending.push({ name: name, clean: clean });
+    if (!gamePoll) {
+      var ticks = 0;
+      gamePoll = setInterval(function () {
+        ticks++;
+        if (gameFlush() || ticks > 300) { clearInterval(gamePoll); gamePoll = null; gamePending = []; }
+      }, 100);
+    }
+  }
+
+  // The contact page reports a successful send by name only. Game pages may send game_started and game_finished the same way.
+  // Nothing else may use this door, and no typed text passes through.
   window.addEventListener('mwfooter:send', function (e) {
     try {
       var d = e && e.detail;
-      if (!d || d.name !== 'contact_submit') return;
+      if (!d) return;
+      if (d.name === 'game_started' || d.name === 'game_finished') { gameDoor(d.name, d.props); return; }
+      if (d.name !== 'contact_submit') return;
       var f = String((d.props && d.props.from_site) || 'direct').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40) || 'direct';
       track('contact_submit', { from_site: f });
     } catch (x) {}
   });
+
+  // Games that run before this deferred script can push to window.MWFooterQueue = window.MWFooterQueue || [];
+  // On boot the waiting items go through the same door and the array is replaced by an object whose push() sends at once.
+  (function () {
+    var waiting = [];
+    try { if (Array.isArray(window.MWFooterQueue)) waiting = window.MWFooterQueue.slice(); } catch (e) {}
+    function take(item) { try { if (item && typeof item === 'object') gameDoor(item.name, item.props); } catch (x) {} }
+    try {
+      window.MWFooterQueue = { push: function () { for (var i = 0; i < arguments.length; i++) take(arguments[i]); return arguments.length; } };
+    } catch (e) {}
+    waiting.forEach(take);
+  })();
 
   function bind() {
     document.addEventListener('click', onHandoffClick, true);
