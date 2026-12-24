@@ -270,6 +270,25 @@
         "vinyl",
         "collection"
       ]
+    },
+    {
+      "id": "echopic",
+      "name": "EchoPic",
+      "url": "https://echopic.minorworks.co",
+      "promote": false,
+      "blurb": "Turn a video of something moving into one picture of the whole motion.",
+      "tags": [
+        "tool",
+        "photo"
+      ],
+      "pin": [
+        "herethen",
+        "dappled",
+        "ballpark",
+        "margin",
+        "qrtipsheet",
+        "smallcanon"
+      ]
     }
   ]
 }
