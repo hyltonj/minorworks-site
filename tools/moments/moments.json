@@ -1,0 +1,668 @@
+{
+ "moments": [
+  {
+   "id": "ripple",
+   "site": "Dappled",
+   "label": "Ripple",
+   "href": "https://dappled.minorworks.co/ripple",
+   "viewport": [
+    480,
+    640
+   ],
+   "crop": [
+    60,
+    135,
+    360,
+    360
+   ],
+   "steps": [
+    {
+     "goto": "https://dappled.minorworks.co/ripple"
+    },
+    {
+     "start": 1
+    },
+    {
+     "clickxy": [
+      150,
+      250
+     ]
+    },
+    {
+     "wait": 500
+    },
+    {
+     "clickxy": [
+      320,
+      330
+     ]
+    },
+    {
+     "wait": 450
+    },
+    {
+     "clickxy": [
+      220,
+      430
+     ]
+    },
+    {
+     "wait": 500
+    },
+    {
+     "clickxy": [
+      110,
+      400
+     ]
+    },
+    {
+     "wait": 400
+    },
+    {
+     "clickxy": [
+      350,
+      220
+     ]
+    },
+    {
+     "wait": 2200
+    },
+    {
+     "end": 1
+    }
+   ]
+  },
+  {
+   "id": "ballpark",
+   "site": "Ballpark",
+   "label": "Ballpark",
+   "href": "https://playballpark.app",
+   "viewport": [
+    480,
+    760
+   ],
+   "crop": [
+    0,
+    60,
+    480,
+    520
+   ],
+   "steps": [
+    {
+     "goto": "https://playballpark.app"
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "click": "text=Start today"
+    },
+    {
+     "wait": 800
+    },
+    {
+     "start": 1
+    },
+    {
+     "wait": 600
+    },
+    {
+     "drag": [
+      [
+       240,
+       288
+      ],
+      [
+       258,
+       290
+      ],
+      [
+       276,
+       294
+      ],
+      [
+       292,
+       302
+      ],
+      [
+       307,
+       312
+      ],
+      [
+       320,
+       325
+      ],
+      [
+       330,
+       340
+      ],
+      [
+       338,
+       356
+      ],
+      [
+       342,
+       374
+      ],
+      [
+       344,
+       392
+      ],
+      [
+       342,
+       410
+      ]
+     ],
+     "ms": 1500
+    },
+    {
+     "wait": 600
+    },
+    {
+     "clickxy": [
+      312,
+      581
+     ]
+    },
+    {
+     "wait": 500
+    },
+    {
+     "clickxy": [
+      312,
+      581
+     ]
+    },
+    {
+     "wait": 900
+    },
+    {
+     "clickxy": [
+      240,
+      716
+     ]
+    },
+    {
+     "wait": 3000
+    },
+    {
+     "end": 1
+    }
+   ]
+  },
+  {
+   "id": "outlier",
+   "site": "Outlier",
+   "label": "Outlier",
+   "href": "https://outlier.minorworks.co",
+   "viewport": [
+    480,
+    720
+   ],
+   "crop": [
+    0,
+    125,
+    480,
+    480
+   ],
+   "steps": [
+    {
+     "goto": "https://outlier.minorworks.co"
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "start": 1
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "move": [
+      240,
+      670
+     ]
+    },
+    {
+     "wait": 500
+    },
+    {
+     "click": "button:has-text('Stellantis')"
+    },
+    {
+     "wait": 3200
+    },
+    {
+     "end": 1
+    }
+   ]
+  },
+  {
+   "id": "threestars",
+   "site": "Three Stars",
+   "label": "Three Stars",
+   "href": "https://threestars.minorworks.co",
+   "viewport": [
+    600,
+    760
+   ],
+   "crop": [
+    0,
+    125,
+    600,
+    600
+   ],
+   "steps": [
+    {
+     "goto": "https://threestars.minorworks.co"
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "start": 1
+    },
+    {
+     "wait": 1800
+    },
+    {
+     "click": "button:has-text('A LETTER')"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "click": "button:has-text('A LETTER')"
+    },
+    {
+     "wait": 1800
+    },
+    {
+     "end": 1
+    }
+   ]
+  },
+  {
+   "id": "venny",
+   "site": "Venny",
+   "label": "Venny",
+   "href": "https://playvenny.app",
+   "viewport": [
+    480,
+    640
+   ],
+   "crop": [
+    0,
+    50,
+    480,
+    480
+   ],
+   "steps": [
+    {
+     "goto": "https://playvenny.app"
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "click": "text=Tap to begin"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "start": 1
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "click": "button:has-text('Next clue')"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "click": "button:has-text('Next clue')"
+    },
+    {
+     "wait": 2200
+    },
+    {
+     "end": 1
+    }
+   ]
+  },
+  {
+   "id": "echopic",
+   "site": "EchoPic",
+   "label": "EchoPic",
+   "href": null,
+   "viewport": [
+    600,
+    760
+   ],
+   "crop": [
+    10,
+    100,
+    580,
+    580
+   ],
+   "steps": [
+    {
+     "goto": "https://echopic.minorworks.co"
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "click": "text=Try the demo"
+    },
+    {
+     "wait": 2000
+    },
+    {
+     "start": 1
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "click": "button:has-text('Echo, blurred')"
+    },
+    {
+     "wait": 1600
+    },
+    {
+     "click": "button:has-text('Study')"
+    },
+    {
+     "wait": 1800
+    },
+    {
+     "click": "button:text-is('Echo')"
+    },
+    {
+     "wait": 1600
+    },
+    {
+     "end": 1
+    }
+   ]
+  },
+  {
+   "id": "youmeku",
+   "site": "YouMeKu",
+   "label": "YouMeKu",
+   "href": null,
+   "viewport": [
+    480,
+    900
+   ],
+   "crop": [
+    0,
+    175,
+    480,
+    480
+   ],
+   "steps": [
+    {
+     "goto": "https://youmeku.minorworks.co/live?mode=both"
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "start": 1
+    },
+    {
+     "wait": 1000
+    },
+    {
+     "sudoku_play": 8
+    },
+    {
+     "wait": 900
+    },
+    {
+     "end": 1
+    }
+   ]
+  },
+  {
+   "id": "contour",
+   "site": "Dappled",
+   "label": "Contour",
+   "href": "https://dappled.minorworks.co/contour",
+   "viewport": [
+    480,
+    640
+   ],
+   "crop": [
+    50,
+    125,
+    380,
+    380
+   ],
+   "steps": [
+    {
+     "goto": "https://dappled.minorworks.co/contour"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "start": 1
+    },
+    {
+     "wait": 500
+    },
+    {
+     "click": "button:has-text('carve')"
+    },
+    {
+     "drag": [
+      [
+       120,
+       380
+      ],
+      [
+       200,
+       330
+      ],
+      [
+       300,
+       360
+      ],
+      [
+       380,
+       300
+      ]
+     ],
+     "ms": 1500
+    },
+    {
+     "wait": 500
+    },
+    {
+     "click": "button:has-text('raise')"
+    },
+    {
+     "clickxy": [
+      360,
+      610
+     ]
+    },
+    {
+     "drag": [
+      [
+       100,
+       200
+      ],
+      [
+       180,
+       250
+      ],
+      [
+       260,
+       200
+      ],
+      [
+       340,
+       260
+      ]
+     ],
+     "ms": 1500
+    },
+    {
+     "wait": 500
+    },
+    {
+     "clickxy": [
+      118,
+      610
+     ]
+    },
+    {
+     "drag": [
+      [
+       330,
+       420
+      ],
+      [
+       250,
+       380
+      ],
+      [
+       160,
+       430
+      ]
+     ],
+     "ms": 1300
+    },
+    {
+     "wait": 2000
+    },
+    {
+     "end": 1
+    }
+   ]
+  },
+  {
+   "id": "isometric",
+   "site": "Dappled",
+   "label": "Isometric",
+   "href": "https://dappled.minorworks.co/isometric",
+   "viewport": [
+    480,
+    760
+   ],
+   "crop": [
+    50,
+    125,
+    380,
+    380
+   ],
+   "steps": [
+    {
+     "goto": "https://dappled.minorworks.co/isometric"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "start": 1
+    },
+    {
+     "wait": 800
+    },
+    {
+     "click": "button[aria-label='ink #FF48B0']"
+    },
+    {
+     "drag": [
+      [
+       150,
+       375
+      ],
+      [
+       190,
+       395
+      ],
+      [
+       230,
+       415
+      ]
+     ],
+     "ms": 700
+    },
+    {
+     "wait": 300
+    },
+    {
+     "click": "button[aria-label='ink #00A95C']"
+    },
+    {
+     "click": "button[aria-label='wedge form']"
+    },
+    {
+     "clickxy": [
+      300,
+      410
+     ]
+    },
+    {
+     "wait": 300
+    },
+    {
+     "click": "button[aria-label='ink #3A4FD8']"
+    },
+    {
+     "click": "button[aria-label='post form']"
+    },
+    {
+     "drag": [
+      [
+       110,
+       370
+      ],
+      [
+       150,
+       350
+      ],
+      [
+       190,
+       330
+      ]
+     ],
+     "ms": 700
+    },
+    {
+     "wait": 400
+    },
+    {
+     "click": "button[aria-label='turn right']"
+    },
+    {
+     "wait": 1100
+    },
+    {
+     "click": "button[aria-label='turn right']"
+    },
+    {
+     "wait": 1100
+    },
+    {
+     "click": "button[aria-label='turn right']"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "end": 1
+    }
+   ]
+  }
+ ]
+}

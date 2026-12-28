@@ -1,30 +1,59 @@
-// A dense strip of small, actually-moving snapshots — real CSS motion, not
-// static thumbnails. Captions only appear on hover/focus so the strip reads
-// as texture first, information second. Respects prefers-reduced-motion
-// globally (see globals.css).
+import LoopVideo from "./LoopVideo";
 
-function Tile({
-  bg,
-  label,
-  children,
-}: {
-  bg: string;
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      tabIndex={0}
-      className="group relative aspect-square overflow-hidden rounded-mw-sm"
-      style={{ backgroundColor: bg }}
-    >
-      <div className="flex h-full w-full items-center justify-center">
-        {children}
+// Looping clips recorded from the live sites (see tools/moments/README.md).
+// To change a tile, edit MOMENTS and re-run tools/moments/capture.py for it.
+// `href` omitted = shown but not linked (projects still in development).
+// `still` = no clip: a quiet static tile (used where gameplay is unpublished).
+
+type Moment = {
+  id: string;
+  name: string;
+  caption: string;
+  href?: string;
+  still?: { src: string; bg: string };
+};
+
+const MOMENTS: Moment[] = [
+  { id: "ripple", name: "Dappled", caption: "Ripple", href: "https://dappled.minorworks.co/ripple" },
+  { id: "ballpark", name: "Ballpark", caption: "Guess the number", href: "https://playballpark.app" },
+  { id: "echopic", name: "EchoPic", caption: "Motion in one picture" },
+  { id: "venny", name: "Venny", caption: "Where ideas overlap", href: "https://playvenny.app" },
+  { id: "contour", name: "Dappled", caption: "Contour", href: "https://dappled.minorworks.co/contour" },
+  { id: "outlier", name: "Outlier", caption: "Spot the odd one out", href: "https://outlier.minorworks.co" },
+  { id: "youmeku", name: "YouMeKu", caption: "Sudoku for two" },
+  { id: "threestars", name: "Three Stars", caption: "Name the movie", href: "https://threestars.minorworks.co" },
+  { id: "isometric", name: "Dappled", caption: "Isometric", href: "https://dappled.minorworks.co/isometric" },
+];
+
+function Tile({ m }: { m: Moment }) {
+  const inner = (
+    <>
+      <div
+        className="relative aspect-square w-full overflow-hidden rounded-mw-sm border border-mw-border"
+        style={{ backgroundColor: m.still?.bg ?? "#ffffff" }}
+      >
+        {m.still ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={m.still.src}
+            alt={m.name}
+            className="absolute inset-0 m-auto w-4/5"
+            loading="lazy"
+          />
+        ) : (
+          <LoopVideo id={m.id} alt={`${m.name}: ${m.caption}`} />
+        )}
       </div>
-      <div className="pointer-events-none absolute inset-0 flex items-end bg-gradient-to-t from-black/55 via-black/0 to-black/0 p-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
-        <span className="text-[10px] font-semibold text-white">{label}</span>
-      </div>
-    </div>
+      <p className="mt-1.5 text-[11px] font-semibold sm:mt-2 sm:text-xs text-mw-text-dark">{m.name}</p>
+      <p className="text-[10px] leading-tight text-mw-text-muted sm:text-[11px]">{m.caption}</p>
+    </>
+  );
+  return m.href ? (
+    <a href={m.href} className="block transition-opacity hover:opacity-90" aria-label={`${m.name}: ${m.caption}`}>
+      {inner}
+    </a>
+  ) : (
+    <div>{inner}</div>
   );
 }
 
@@ -34,62 +63,10 @@ export default function Moments() {
       <h2 className="mb-5 text-center text-xs font-bold uppercase tracking-widest text-mw-text-muted">
         A few moments
       </h2>
-      <div className="mx-auto grid max-w-xl grid-cols-3 gap-3">
-        <Tile bg="#1e293b" label="Ballpark — the guess">
-          <div className="relative h-1.5 w-16 rounded-full bg-white/20">
-            <div className="absolute top-1/2 h-3 w-3 -translate-y-1/2 animate-slide-bar rounded-full bg-white/70" />
-          </div>
-        </Tile>
-
-        <Tile bg="#f8fafc" label="Ballpark — the reveal">
-          <span className="animate-pop-scale text-xl font-extrabold text-mw-accent">
-            1.4
-          </span>
-        </Tile>
-
-        <Tile bg="#1e293b" label="Venny — two circles">
-          <div className="relative h-14 w-20">
-            <div className="absolute left-0 h-14 w-14 animate-breathe rounded-full bg-[#5b6a9e]/90" />
-            <div
-              className="absolute right-0 h-14 w-14 animate-breathe rounded-full bg-[#9446ED]/90"
-              style={{ animationDelay: "-1.3s" }}
-            />
-          </div>
-        </Tile>
-
-        <Tile bg="#F8F5EE" label="Dappled — ripple">
-          <div className="relative h-14 w-14">
-            <span className="absolute inset-0 m-auto h-4 w-4 animate-ring-expand rounded-full border-2 border-[#0078BF]" />
-            <span
-              className="absolute inset-0 m-auto h-4 w-4 animate-ring-expand rounded-full border-2 border-[#0078BF]"
-              style={{ animationDelay: "-1.1s" }}
-            />
-          </div>
-        </Tile>
-
-        <Tile bg="#F8F5EE" label="Dappled — drift">
-          <div className="flex gap-1">
-            {["#FF48B0", "#3A4FD8", "#00A95C"].map((c, i) => (
-              <span
-                key={c}
-                className="h-6 w-6 animate-breathe rounded-full opacity-90"
-                style={{ backgroundColor: c, animationDelay: `-${i * 0.5}s` }}
-              />
-            ))}
-          </div>
-        </Tile>
-
-        <Tile bg="#ffffff" label="Rank & File — reorder">
-          <div className="flex w-16 flex-col gap-1.5">
-            {[0, 1, 2].map((i) => (
-              <div
-                key={i}
-                className="h-3.5 animate-snap-in rounded-md border border-mw-border bg-mw-background"
-                style={{ animationDelay: `-${i * 0.35}s` }}
-              />
-            ))}
-          </div>
-        </Tile>
+      <div className="mx-auto grid max-w-2xl grid-cols-3 gap-3 sm:gap-4">
+        {MOMENTS.map((m) => (
+          <Tile key={m.id} m={m} />
+        ))}
       </div>
     </section>
   );
