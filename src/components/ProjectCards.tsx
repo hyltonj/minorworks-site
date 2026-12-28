@@ -1,7 +1,8 @@
 import Image from "next/image";
 
 // Live games and tools have their own cards in LiveProjects. This section
-// is for projects still taking shape: Dealemma and Highlightr. (Sylly, Once
+// is for projects still taking shape: YouMeKu, Dealemma and Highlightr. YouMeKu
+// is deliberately vague about its rules and has no link yet. (Sylly, Once
 // Upon a Photo and the Winthrop Cipher were removed Dec 2026 for now; their
 // cards are in git history.)
 
@@ -41,6 +42,34 @@ export default function ProjectCards() {
         <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-mw-background px-4 text-xs font-bold uppercase tracking-widest text-mw-text-muted">
           In development
         </span>
+      </div>
+
+      <div className="mb-8 flex flex-col overflow-hidden rounded-mw border border-mw-border bg-white shadow-mw sm:flex-row sm:items-stretch">
+        <div className="flex w-full items-center justify-center bg-[#FCFBF8] px-8 py-8 sm:w-[320px] sm:shrink-0 sm:px-5">
+          <Image
+            src="/logos/youmeku-logo.png"
+            alt="YouMeKu — Sudoku for two"
+            width={848}
+            height={204}
+            sizes="(min-width: 640px) 260px, 80vw"
+            className="h-auto w-full max-w-[300px]"
+          />
+        </div>
+        <div className="flex flex-1 flex-col justify-center gap-2 p-6 text-center sm:text-left">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-mw-text-light">
+            Two-player strategy game
+          </p>
+          <h3 className="text-lg font-bold text-mw-text-dark">YouMeKu</h3>
+          <p className="text-sm leading-relaxed text-mw-text-muted">
+            YouMeKu is Sudoku reimagined as a strategy game for two. Players
+            share a puzzle, but not a strategy. Familiar logic meets an
+            entirely new dimension of competitive play, where timing and
+            judgment matter as much as solving the puzzle itself.
+          </p>
+          <p className="text-sm font-semibold text-mw-accent">
+            Knowing is half the game; knowing when is the other half.
+          </p>
+        </div>
       </div>
 
       <div className="mb-8 flex flex-col overflow-hidden rounded-mw border border-mw-border bg-white shadow-mw sm:flex-row sm:items-stretch">
