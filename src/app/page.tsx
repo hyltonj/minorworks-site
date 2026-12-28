@@ -2,6 +2,7 @@ import Hero from "@/components/Hero";
 import LiveProjects from "@/components/LiveProjects";
 import Moments from "@/components/Moments";
 import ProjectCards from "@/components/ProjectCards";
+import InHouseProjects from "@/components/InHouseProjects";
 import StudioNote from "@/components/StudioNote";
 import Contact from "@/components/Contact";
 // PassionProjects ("Outside the Studio" — Little Free Herbary, The Thickening
@@ -23,6 +24,7 @@ export default function Home() {
       <Hero />
       <LiveProjects />
       <ProjectCards />
+      <InHouseProjects />
       <StudioNote />
       <Contact />
       <Moments />
