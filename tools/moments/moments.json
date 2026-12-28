@@ -1,0 +1,575 @@
+{
+ "moments": [
+  {
+   "id": "ripple",
+   "site": "Dappled",
+   "label": "Ripple",
+   "href": "https://dappled.minorworks.co/ripple",
+   "viewport": [
+    480,
+    640
+   ],
+   "crop": [
+    60,
+    135,
+    360,
+    360
+   ],
+   "steps": [
+    {
+     "goto": "https://dappled.minorworks.co/ripple"
+    },
+    {
+     "start": 1
+    },
+    {
+     "clickxy": [
+      150,
+      250
+     ]
+    },
+    {
+     "wait": 500
+    },
+    {
+     "clickxy": [
+      320,
+      330
+     ]
+    },
+    {
+     "wait": 450
+    },
+    {
+     "clickxy": [
+      220,
+      430
+     ]
+    },
+    {
+     "wait": 500
+    },
+    {
+     "clickxy": [
+      110,
+      400
+     ]
+    },
+    {
+     "wait": 400
+    },
+    {
+     "clickxy": [
+      350,
+      220
+     ]
+    },
+    {
+     "wait": 2200
+    },
+    {
+     "end": 1
+    }
+   ]
+  },
+  {
+   "id": "smear",
+   "site": "Dappled",
+   "label": "Smear",
+   "href": "https://dappled.minorworks.co/smear",
+   "viewport": [
+    480,
+    640
+   ],
+   "crop": [
+    60,
+    135,
+    360,
+    360
+   ],
+   "steps": [
+    {
+     "goto": "https://dappled.minorworks.co/smear"
+    },
+    {
+     "start": 1
+    },
+    {
+     "drag": [
+      [
+       100,
+       200
+      ],
+      [
+       200,
+       170
+      ],
+      [
+       330,
+       250
+      ],
+      [
+       380,
+       350
+      ],
+      [
+       250,
+       420
+      ],
+      [
+       120,
+       380
+      ]
+     ],
+     "ms": 1500
+    },
+    {
+     "wait": 300
+    },
+    {
+     "drag": [
+      [
+       380,
+       180
+      ],
+      [
+       300,
+       300
+      ],
+      [
+       180,
+       260
+      ],
+      [
+       100,
+       330
+      ],
+      [
+       200,
+       470
+      ]
+     ],
+     "ms": 1500
+    },
+    {
+     "wait": 1800
+    },
+    {
+     "end": 1
+    }
+   ]
+  },
+  {
+   "id": "ballpark",
+   "site": "Ballpark",
+   "label": "Ballpark",
+   "href": "https://playballpark.app",
+   "viewport": [
+    480,
+    760
+   ],
+   "crop": [
+    0,
+    60,
+    480,
+    520
+   ],
+   "steps": [
+    {
+     "goto": "https://playballpark.app"
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "click": "text=Start today"
+    },
+    {
+     "wait": 800
+    },
+    {
+     "start": 1
+    },
+    {
+     "wait": 600
+    },
+    {
+     "drag": [
+      [
+       240,
+       288
+      ],
+      [
+       258,
+       290
+      ],
+      [
+       276,
+       294
+      ],
+      [
+       292,
+       302
+      ],
+      [
+       307,
+       312
+      ],
+      [
+       320,
+       325
+      ],
+      [
+       330,
+       340
+      ],
+      [
+       338,
+       356
+      ],
+      [
+       342,
+       374
+      ],
+      [
+       344,
+       392
+      ],
+      [
+       342,
+       410
+      ]
+     ],
+     "ms": 1500
+    },
+    {
+     "wait": 600
+    },
+    {
+     "clickxy": [
+      312,
+      581
+     ]
+    },
+    {
+     "wait": 500
+    },
+    {
+     "clickxy": [
+      312,
+      581
+     ]
+    },
+    {
+     "wait": 900
+    },
+    {
+     "clickxy": [
+      240,
+      716
+     ]
+    },
+    {
+     "wait": 3000
+    },
+    {
+     "end": 1
+    }
+   ]
+  },
+  {
+   "id": "outlier",
+   "site": "Outlier",
+   "label": "Outlier",
+   "href": "https://outlier.minorworks.co",
+   "viewport": [
+    480,
+    720
+   ],
+   "crop": [
+    0,
+    125,
+    480,
+    480
+   ],
+   "steps": [
+    {
+     "goto": "https://outlier.minorworks.co"
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "start": 1
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "move": [
+      240,
+      670
+     ]
+    },
+    {
+     "wait": 500
+    },
+    {
+     "click": "button:has-text('Stellantis')"
+    },
+    {
+     "wait": 3200
+    },
+    {
+     "end": 1
+    }
+   ]
+  },
+  {
+   "id": "threestars",
+   "site": "Three Stars",
+   "label": "Three Stars",
+   "href": "https://threestars.minorworks.co",
+   "viewport": [
+    600,
+    760
+   ],
+   "crop": [
+    0,
+    125,
+    600,
+    600
+   ],
+   "steps": [
+    {
+     "goto": "https://threestars.minorworks.co"
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "start": 1
+    },
+    {
+     "wait": 1800
+    },
+    {
+     "click": "button:has-text('A LETTER')"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "click": "button:has-text('A LETTER')"
+    },
+    {
+     "wait": 1800
+    },
+    {
+     "end": 1
+    }
+   ]
+  },
+  {
+   "id": "venny",
+   "site": "Venny",
+   "label": "Venny",
+   "href": "https://playvenny.app",
+   "viewport": [
+    480,
+    640
+   ],
+   "crop": [
+    0,
+    50,
+    480,
+    480
+   ],
+   "steps": [
+    {
+     "goto": "https://playvenny.app"
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "click": "text=Tap to begin"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "start": 1
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "click": "button:has-text('Next clue')"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "click": "button:has-text('Next clue')"
+    },
+    {
+     "wait": 2200
+    },
+    {
+     "end": 1
+    }
+   ]
+  },
+  {
+   "id": "echopic",
+   "site": "EchoPic",
+   "label": "EchoPic",
+   "href": null,
+   "viewport": [
+    600,
+    760
+   ],
+   "crop": [
+    10,
+    100,
+    580,
+    580
+   ],
+   "steps": [
+    {
+     "goto": "https://echopic.minorworks.co"
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "click": "text=Try the demo"
+    },
+    {
+     "wait": 2000
+    },
+    {
+     "start": 1
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "click": "button:has-text('Echo, blurred')"
+    },
+    {
+     "wait": 1600
+    },
+    {
+     "click": "button:has-text('Study')"
+    },
+    {
+     "wait": 1800
+    },
+    {
+     "click": "button:text-is('Echo')"
+    },
+    {
+     "wait": 1600
+    },
+    {
+     "end": 1
+    }
+   ]
+  },
+  {
+   "id": "fireflies",
+   "site": "Dappled",
+   "label": "Fireflies",
+   "href": "https://dappled.minorworks.co/fireflies",
+   "viewport": [
+    480,
+    640
+   ],
+   "crop": [
+    60,
+    135,
+    360,
+    360
+   ],
+   "steps": [
+    {
+     "goto": "https://dappled.minorworks.co/fireflies"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "start": 1
+    },
+    {
+     "wait": 800
+    },
+    {
+     "drag": [
+      [
+       120,
+       220
+      ],
+      [
+       200,
+       260
+      ],
+      [
+       280,
+       230
+      ],
+      [
+       350,
+       300
+      ],
+      [
+       300,
+       380
+      ],
+      [
+       200,
+       420
+      ],
+      [
+       130,
+       360
+      ]
+     ],
+     "ms": 1800
+    },
+    {
+     "wait": 600
+    },
+    {
+     "drag": [
+      [
+       350,
+       200
+      ],
+      [
+       250,
+       300
+      ],
+      [
+       150,
+       300
+      ],
+      [
+       100,
+       420
+      ]
+     ],
+     "ms": 1400
+    },
+    {
+     "wait": 1800
+    },
+    {
+     "end": 1
+    }
+   ]
+  }
+ ]
+}
