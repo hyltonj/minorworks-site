@@ -22,7 +22,7 @@ const MOMENTS: Moment[] = [
   { id: "outlier", name: "Outlier", caption: "Spot the odd one out", href: "https://outlier.minorworks.co" },
   { id: "youmeku", name: "YouMeKu", caption: "Sudoku for two" },
   { id: "threestars", name: "Three Stars", caption: "Name the movie", href: "https://threestars.minorworks.co" },
-  { id: "fireflies", name: "Dappled", caption: "Fireflies", href: "https://dappled.minorworks.co/fireflies" },
+  { id: "isometric", name: "Dappled", caption: "Isometric", href: "https://dappled.minorworks.co/isometric" },
 ];
 
 function Tile({ m }: { m: Moment }) {

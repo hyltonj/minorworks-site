@@ -392,99 +392,6 @@
    ]
   },
   {
-   "id": "fireflies",
-   "site": "Dappled",
-   "label": "Fireflies",
-   "href": "https://dappled.minorworks.co/fireflies",
-   "viewport": [
-    480,
-    640
-   ],
-   "crop": [
-    60,
-    135,
-    360,
-    360
-   ],
-   "steps": [
-    {
-     "goto": "https://dappled.minorworks.co/fireflies"
-    },
-    {
-     "wait": 1500
-    },
-    {
-     "start": 1
-    },
-    {
-     "wait": 800
-    },
-    {
-     "drag": [
-      [
-       120,
-       220
-      ],
-      [
-       200,
-       260
-      ],
-      [
-       280,
-       230
-      ],
-      [
-       350,
-       300
-      ],
-      [
-       300,
-       380
-      ],
-      [
-       200,
-       420
-      ],
-      [
-       130,
-       360
-      ]
-     ],
-     "ms": 1800
-    },
-    {
-     "wait": 600
-    },
-    {
-     "drag": [
-      [
-       350,
-       200
-      ],
-      [
-       250,
-       300
-      ],
-      [
-       150,
-       300
-      ],
-      [
-       100,
-       420
-      ]
-     ],
-     "ms": 1400
-    },
-    {
-     "wait": 1800
-    },
-    {
-     "end": 1
-    }
-   ]
-  },
-  {
    "id": "youmeku",
    "site": "YouMeKu",
    "label": "YouMeKu",
@@ -636,6 +543,121 @@
     },
     {
      "wait": 2000
+    },
+    {
+     "end": 1
+    }
+   ]
+  },
+  {
+   "id": "isometric",
+   "site": "Dappled",
+   "label": "Isometric",
+   "href": "https://dappled.minorworks.co/isometric",
+   "viewport": [
+    480,
+    760
+   ],
+   "crop": [
+    50,
+    125,
+    380,
+    380
+   ],
+   "steps": [
+    {
+     "goto": "https://dappled.minorworks.co/isometric"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "start": 1
+    },
+    {
+     "wait": 800
+    },
+    {
+     "click": "button[aria-label='ink #FF48B0']"
+    },
+    {
+     "drag": [
+      [
+       150,
+       375
+      ],
+      [
+       190,
+       395
+      ],
+      [
+       230,
+       415
+      ]
+     ],
+     "ms": 700
+    },
+    {
+     "wait": 300
+    },
+    {
+     "click": "button[aria-label='ink #00A95C']"
+    },
+    {
+     "click": "button[aria-label='wedge form']"
+    },
+    {
+     "clickxy": [
+      300,
+      410
+     ]
+    },
+    {
+     "wait": 300
+    },
+    {
+     "click": "button[aria-label='ink #3A4FD8']"
+    },
+    {
+     "click": "button[aria-label='post form']"
+    },
+    {
+     "drag": [
+      [
+       110,
+       370
+      ],
+      [
+       150,
+       350
+      ],
+      [
+       190,
+       330
+      ]
+     ],
+     "ms": 700
+    },
+    {
+     "wait": 400
+    },
+    {
+     "click": "button[aria-label='turn right']"
+    },
+    {
+     "wait": 1100
+    },
+    {
+     "click": "button[aria-label='turn right']"
+    },
+    {
+     "wait": 1100
+    },
+    {
+     "click": "button[aria-label='turn right']"
+    },
+    {
+     "wait": 1500
     },
     {
      "end": 1
