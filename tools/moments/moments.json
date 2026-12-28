@@ -73,93 +73,6 @@
    ]
   },
   {
-   "id": "smear",
-   "site": "Dappled",
-   "label": "Smear",
-   "href": "https://dappled.minorworks.co/smear",
-   "viewport": [
-    480,
-    640
-   ],
-   "crop": [
-    60,
-    135,
-    360,
-    360
-   ],
-   "steps": [
-    {
-     "goto": "https://dappled.minorworks.co/smear"
-    },
-    {
-     "start": 1
-    },
-    {
-     "drag": [
-      [
-       100,
-       200
-      ],
-      [
-       200,
-       170
-      ],
-      [
-       330,
-       250
-      ],
-      [
-       380,
-       350
-      ],
-      [
-       250,
-       420
-      ],
-      [
-       120,
-       380
-      ]
-     ],
-     "ms": 1500
-    },
-    {
-     "wait": 300
-    },
-    {
-     "drag": [
-      [
-       380,
-       180
-      ],
-      [
-       300,
-       300
-      ],
-      [
-       180,
-       260
-      ],
-      [
-       100,
-       330
-      ],
-      [
-       200,
-       470
-      ]
-     ],
-     "ms": 1500
-    },
-    {
-     "wait": 1800
-    },
-    {
-     "end": 1
-    }
-   ]
-  },
-  {
    "id": "ballpark",
    "site": "Ballpark",
    "label": "Ballpark",
@@ -565,6 +478,164 @@
     },
     {
      "wait": 1800
+    },
+    {
+     "end": 1
+    }
+   ]
+  },
+  {
+   "id": "youmeku",
+   "site": "YouMeKu",
+   "label": "YouMeKu",
+   "href": null,
+   "viewport": [
+    480,
+    900
+   ],
+   "crop": [
+    0,
+    175,
+    480,
+    480
+   ],
+   "steps": [
+    {
+     "goto": "https://youmeku.minorworks.co/live?mode=both"
+    },
+    {
+     "wait": 2500
+    },
+    {
+     "start": 1
+    },
+    {
+     "wait": 1000
+    },
+    {
+     "sudoku_play": 8
+    },
+    {
+     "wait": 900
+    },
+    {
+     "end": 1
+    }
+   ]
+  },
+  {
+   "id": "contour",
+   "site": "Dappled",
+   "label": "Contour",
+   "href": "https://dappled.minorworks.co/contour",
+   "viewport": [
+    480,
+    640
+   ],
+   "crop": [
+    50,
+    125,
+    380,
+    380
+   ],
+   "steps": [
+    {
+     "goto": "https://dappled.minorworks.co/contour"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "start": 1
+    },
+    {
+     "wait": 500
+    },
+    {
+     "click": "button:has-text('carve')"
+    },
+    {
+     "drag": [
+      [
+       120,
+       380
+      ],
+      [
+       200,
+       330
+      ],
+      [
+       300,
+       360
+      ],
+      [
+       380,
+       300
+      ]
+     ],
+     "ms": 1500
+    },
+    {
+     "wait": 500
+    },
+    {
+     "click": "button:has-text('raise')"
+    },
+    {
+     "clickxy": [
+      360,
+      610
+     ]
+    },
+    {
+     "drag": [
+      [
+       100,
+       200
+      ],
+      [
+       180,
+       250
+      ],
+      [
+       260,
+       200
+      ],
+      [
+       340,
+       260
+      ]
+     ],
+     "ms": 1500
+    },
+    {
+     "wait": 500
+    },
+    {
+     "clickxy": [
+      118,
+      610
+     ]
+    },
+    {
+     "drag": [
+      [
+       330,
+       420
+      ],
+      [
+       250,
+       380
+      ],
+      [
+       160,
+       430
+      ]
+     ],
+     "ms": 1300
+    },
+    {
+     "wait": 2000
     },
     {
      "end": 1

@@ -39,6 +39,38 @@ class Rec:
         self.t0 = time.time(); self.start = None; self.end = None; self.poster = None
     def now(self): return time.time() - self.t0
 
+def _ok(g, i, v):
+    r, c = divmod(i, 9)
+    if any(g[r*9+k] == v or g[k*9+c] == v for k in range(9)): return False
+    br, bc = r//3*3, c//3*3
+    return all(g[(br+a)*9+bc+d] != v for a in range(3) for d in range(3))
+
+
+def _solve(g):
+    if 0 not in g: return True
+    i = g.index(0)
+    for v in range(1, 10):
+        if _ok(g, i, v):
+            g[i] = v
+            if _solve(g): return True
+            g[i] = 0
+    return False
+
+
+def sudoku_play(page, n):
+    """YouMeKu only: the puzzle is random per load, so read the board, solve it
+    and place n correct digits (top rows first, spread out)."""
+    page.wait_for_selector("button.cell", timeout=15000)
+    g = page.evaluate("[...document.querySelectorAll('button.cell')].map(e=>/^[1-9]$/.test(e.textContent.trim())?+e.textContent.trim():0)")
+    assert len(g) == 81, f"expected 81 cells, got {len(g)}"
+    s = g[:]
+    assert _solve(s), "unsolvable board"
+    empt = [i for i in range(45) if g[i] == 0]
+    for i in empt[::max(1, len(empt)//n)][:n]:
+        page.locator("button.cell").nth(i).click(); page.wait_for_timeout(450)
+        page.mouse.click(round(38+50.5*(s[i]-1)), 866); page.wait_for_timeout(900)
+
+
 def run_step(page, step, rec):
     k = next(iter(step))
     v = step[k]
@@ -67,6 +99,7 @@ def run_step(page, step, rec):
     elif k == "end": rec.end = rec.now()
     elif k == "poster": rec.poster = rec.now()
     elif k == "shot": page.screenshot(path=v)
+    elif k == "sudoku_play": sudoku_play(page, v)
     else: raise SystemExit(f"unknown step {k}")
 
 def ff(*args):

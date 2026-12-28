@@ -18,9 +18,9 @@ const MOMENTS: Moment[] = [
   { id: "ballpark", name: "Ballpark", caption: "Guess the number", href: "https://playballpark.app" },
   { id: "echopic", name: "EchoPic", caption: "Motion in one picture" },
   { id: "venny", name: "Venny", caption: "Where ideas overlap", href: "https://playvenny.app" },
-  { id: "smear", name: "Dappled", caption: "Smear", href: "https://dappled.minorworks.co/smear" },
+  { id: "contour", name: "Dappled", caption: "Contour", href: "https://dappled.minorworks.co/contour" },
   { id: "outlier", name: "Outlier", caption: "Spot the odd one out", href: "https://outlier.minorworks.co" },
-  { id: "youmeku", name: "YouMeKu", caption: "Sudoku for two", still: { src: "/logos/youmeku-logo.png", bg: "#FCFBF8" } },
+  { id: "youmeku", name: "YouMeKu", caption: "Sudoku for two" },
   { id: "threestars", name: "Three Stars", caption: "Name the movie", href: "https://threestars.minorworks.co" },
   { id: "fireflies", name: "Dappled", caption: "Fireflies", href: "https://dappled.minorworks.co/fireflies" },
 ];
